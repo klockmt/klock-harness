@@ -94,6 +94,8 @@ connect_skills() {
         try playwright-cli install --skills claude --global
     fi
     if will_have rtk && has opencode && [[ ! -e $OPENCODE_DIR/plugins/rtk.ts ]]; then
+        # rtk init stops to ask about telemetry, with yes preselected. Answer no, unless the user already chose.
+        if ! rtk telemetry status 2>/dev/null | grep 'consent:' | grep -qv 'never asked'; then try rtk telemetry disable; fi
         try rtk init -g --hook-only --opencode --no-patch
     fi
 }
