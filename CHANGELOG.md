@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `--tools` no longer stops at rtk's question about sending usage statistics. It
+  answers no; a choice you made before is kept (`rtk telemetry status`).
+
 ## [0.1.0] - 2026-12-22
 
 First version.

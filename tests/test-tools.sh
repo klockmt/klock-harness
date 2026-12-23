@@ -49,6 +49,16 @@ check "dry run lists the tools" 'for t in "paru -S --needed rtk-bin" "paru -S --
 check "dry run counts on the tools it would install" 'grep -q "register the hook rtk" <<<"$out" && grep -q "auto memory" <<<"$out" && grep -q "^+ graphify install" <<<"$out"'
 check "dry run installs nothing" '[[ $(snapshot "$h") == "$before" ]] && ! grep -v "service get" "$calls"'
 
+# rtk is there and the user already chose about its telemetry: the choice stays.
+for choice in yes no; do
+    h=$(fresh_home "rtk-$choice")
+    rm -f "$calls"
+    fake rtk '[[ $* != "telemetry status" ]] || echo "  consent:       '"$choice"'"'
+    install_from "$cache" "$h" --tools --yes
+    check "rtk telemetry: an earlier $choice is kept" 'called "rtk init -g --hook-only --opencode --no-patch" && ! called "rtk telemetry disable"'
+done
+rm -f "$fakes/rtk" "$fakes/ai-memory" # the runs above installed it
+
 # Arch, with everything missing.
 h=$(fresh_home arch)
 echo '{"theme": "first"}' >"$(oc "$h")"
@@ -69,7 +79,9 @@ check "arch: rtk hook and memory setting follow in the same run" '[[ $(count_hoo
 check "arch: context-mode before token-eco, which stays last" '[[ $(jq -r ".plugins | index(\"context-mode\") != null and (last | endswith(\"/token-eco\"))" "$(oc "$h")") == true ]]'
 check "arch: the backup is from before the tools edited the file" '[[ $(jq -c . "$(oc "$h").pre-harness") == "{\"theme\":\"first\"}" ]]'
 check "arch: example rules installed although graphify writes to CLAUDE.md" 'grep -q "Working rules" "$h/.config/opencode/AGENTS.md" && grep -q "# graphify" "$h/.config/opencode/AGENTS.md"'
-check "arch: every command run was in the plan" 'grep -v "service get" "$calls" | while read -r line; do grep -qF -- "+ $line" <<<"$plan" || { echo "not planned: $line"; exit 1; }; done'
+check "arch: every command run was in the plan" 'grep -vE "service get|telemetry status" "$calls" | while read -r line; do grep -qF -- "+ $line" <<<"$plan" || { echo "not planned: $line"; exit 1; }; done'
+line_of() { grep -nxF -- "$1" "$calls" | cut -d: -f1; }
+check "arch: rtk's telemetry is answered no before rtk init asks" 'called "rtk telemetry disable" && [[ $(line_of "rtk telemetry disable") -lt $(line_of "rtk init -g --hook-only --opencode --no-patch") ]]'
 before=$(snapshot "$h") && rm -f "$calls"
 install_from "$cache" "$h" --tools --yes
 check "second run with --tools changes nothing" '[[ $rc == 0 && $(snapshot "$h") == "$before" ]] && ! grep -vq "service get" "$calls" 2>/dev/null'
