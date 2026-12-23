@@ -22,6 +22,8 @@ First version, 0.1.0.
   `TOKEN_ECO_*` variables are the same, and the old entry is replaced.
 - `token-eco/report/report-sessions.mjs` (in the repo, not in the npm package)
   reports what recent sessions cost and how often failures repeat.
+- `docs/PITFALLS.md` (in the repo, not in the npm package): bugs found, their
+  cause, the rule each one left and the test that keeps it.
 
 ### Fixed
 
