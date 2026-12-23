@@ -31,7 +31,7 @@ expected=$(jq -cn --arg p "$plugins" '["mine", "-opencode.provider.claude-contex
     {"package": "with-options", "options": {"a": 1}}, "\($p)/commit-rules", "opencode-session-comms@0.2.1", "\($p)/compact-cap", "\($p)/token-eco"]')
 check "migration: plugin list has the new entries once, the user's own kept, token-eco last" '[[ $(jq -c .plugins "$(oc "$h")") == "$expected" ]]'
 check "migration: usage plugin pinned in cli.json, forks and settings kept" '[[ $(jq -c "[.plugins, .highlights]" "$(cli "$h")") == "[[\"other-tui\",\"opencode-cc-usage-fork\",\"opencode-cc-usage@0.2.0\"],false]" ]]'
-check "MCP servers added, own server kept, old playwright server gone" '[[ $(jq -c ".mcp.servers | keys" "$(oc "$h")") == "[\"context7\",\"mine\",\"parallel-search\"]" ]]'
+check "MCP servers added, own server kept, old playwright server gone" '[[ $(jq -c ".mcp.servers | keys" "$(oc "$h")") == "[\"context7\",\"exa\",\"mine\",\"parallel-search\"]" ]]'
 check "skills and permissions go after the user's own" '[[ $(jq -r ".skills[0], .permissions[0].resource" "$(oc "$h")" | xargs) == "~/my-skills mine-*" ]]'
 check "Claude-only skills hidden" '[[ $(jq -c "[.permissions[] | select(.effect == \"deny\") | .resource] | sort" "$(oc "$h")") == "[\"built-in-browser\",\"chrome-browser\",\"computer-use\",\"docs\",\"google-workspace\"]" ]]'
 check "other settings kept" '[[ $(jq -r .theme "$(oc "$h")") == keep-me && $(jq -r .env.KEEP "$(settings "$h")") == me ]]'
