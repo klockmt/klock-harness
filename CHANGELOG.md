@@ -24,6 +24,7 @@ First version, 0.1.0.
   reports what recent sessions cost and how often failures repeat.
 - `docs/PITFALLS.md` (in the repo, not in the npm package): bugs found, their
   cause, the rule each one left and the test that keeps it.
+- `docs/STATUS.md` (same): what works, since when, and what was not checked.
 
 ### Fixed
 

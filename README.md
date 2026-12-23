@@ -269,7 +269,8 @@ use a throwaway HOME and fake programs, and one of them packs the npm package
 and runs it with `npx`.
 
 [docs/PITFALLS.md](docs/PITFALLS.md) lists the bugs found so far and the rule
-each one left.
+each one left. [docs/STATUS.md](docs/STATUS.md) says what was checked, how, and
+what was not.
 
 ## License
 
