@@ -23,6 +23,7 @@ npx klock-harness             # show it, ask, then do it
 | Rules | `~/.config/opencode/AGENTS.md` | `~/.claude/CLAUDE.md`, the same file |
 | Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
 | Commit style | skill `commit-style` | the same skill |
+| Bilibili and Xiaohongshu | skill `bili-xhs`: search and read both without an account | the same skill; Xiaohongshu through its own web search |
 | MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
 | Compaction | plugin `compact-cap`: at 600k tokens on models with a larger window | its own |
 | Unused tools, failure loops | plugin `token-eco` | none |
@@ -248,7 +249,7 @@ Settings first, files last, so nothing points at a missing file meanwhile.
 2. Remove the links, then bring back rules that were set aside, if any:
 
    ```sh
-   rm ~/.claude/skills/commit-style
+   rm ~/.claude/skills/commit-style ~/.claude/skills/bili-xhs
    for f in ~/.claude/CLAUDE.md ~/.config/opencode/AGENTS.md; do
        if [ -e "$f.pre-harness" ]; then mv -f "$f.pre-harness" "$f"; fi
    done
@@ -263,7 +264,7 @@ table above.
 ## Checks
 
 ```sh
-./check.sh    # every test: installer, npm package, hook, plugins, token-eco
+./check.sh    # every test: installer, npm package, hook, skill script, plugins, token-eco
 ```
 
 It needs Node, `jq`, `npm`, `script` (util-linux) and Rust. The installer tests

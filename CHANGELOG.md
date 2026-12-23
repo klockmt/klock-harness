@@ -13,6 +13,9 @@ All notable changes to this project are listed here. The format follows
   of your own needs that line added.
 - The commit hook holds every `git push` once, in both agents, so its commits are
   reviewed first. The same command goes through when run again within 30 minutes.
+- Skill `bili-xhs`: search and read Bilibili (videos, their numbers, the top
+  comments) and Xiaohongshu (notes), in both agents, without an account and with
+  nothing to install. Not covered: Bilibili subtitles, which need an account.
 
 ### Changed
 

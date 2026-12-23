@@ -35,6 +35,7 @@ h=$(fresh_home clone)
 install_from "$clone" "$h" --yes
 check "clone: exits 0" '[[ $rc == 0 ]]'
 check "clone: skill links to the clone" '[[ $(readlink "$h/.claude/skills/commit-style") == "$clone/skills/commit-style" ]]'
+check "clone: bili-xhs links to the clone" '[[ $(readlink "$h/.claude/skills/bili-xhs") == "$clone/skills/bili-xhs" ]]'
 check "clone: commit hook registered once" '[[ $(count_hook "$(settings "$h")" "$clone/hooks/commit-rules.sh") == 1 ]]'
 check "clone: plugins load from the clone" '[[ $(count_plugin "$(oc "$h")" "$clone/opencode/plugins/token-eco") == 1 ]]'
 check "clone: nothing is copied" '[[ ! -e $h/.local/share/klock-harness ]]'
