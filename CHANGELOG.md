@@ -12,6 +12,11 @@ All notable changes to this project are listed here. The format follows
   fallback for Parallel Search. The example rules say when to use it; a rules file
   of your own needs that line added.
 
+### Changed
+
+- The `commit-style` skill also commits when your rules file asks for it, not only
+  when you do.
+
 ## [0.1.0] - 2026-12-22
 
 First version.
