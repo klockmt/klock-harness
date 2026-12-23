@@ -33,6 +33,16 @@ First version.
 - token-eco builds its program on a machine where rustup has no default
   toolchain. In 0.1.1 cargo refused to run there and the plugin stayed idle.
 
+### Tested
+
+- `./check.sh` on Arch Linux: installer, npm package, commit hook, plugins and
+  token-eco, in throwaway home folders.
+- The package from the npm registry, installed with `npx` in an empty home folder.
+- On the author's machine: the installer over an existing setup, and the commit
+  hook in a real OpenCode session.
+- Not tested: `--tools` on a fresh machine, and the commit hook of this version in
+  a real Claude Code session.
+
 ### Known issues
 
 - token-eco's saving is not measured. The expected gain is about 1-2% of cost.
