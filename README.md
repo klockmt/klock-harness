@@ -23,7 +23,7 @@ npx klock-harness             # show it, ask, then do it
 | Rules | `~/.config/opencode/AGENTS.md` | `~/.claude/CLAUDE.md`, the same file |
 | Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
 | Commit style | skill `commit-style` | the same skill |
-| MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web); both remote | none added |
+| MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
 | Compaction | plugin `compact-cap`: at 600k tokens on models with a larger window | its own |
 | Unused tools, failure loops | plugin `token-eco` | none |
 | Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
@@ -81,7 +81,7 @@ flowchart TB
     end
 
     subgraph mcp["MCP servers"]
-        remote["context7 · Parallel Search"]
+        remote["context7 · Parallel Search · Exa"]
         local["ai-memory bridge"]
     end
 

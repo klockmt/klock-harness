@@ -9,6 +9,10 @@
       "parallel-search": {
         "type": "remote",
         "url": "https://search.parallel.ai/mcp"
+      },
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp"
       }
     }
   },

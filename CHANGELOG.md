@@ -6,6 +6,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- OpenCode gets the Exa MCP server (web search and fetch, no key needed) as the
+  fallback for Parallel Search. The example rules say when to use it; a rules file
+  of your own needs that line added.
+
 ## [0.1.0] - 2026-12-22
 
 First version.
