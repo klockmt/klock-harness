@@ -22,6 +22,11 @@ First version, 0.1.0.
 - `token-eco/report/report-sessions.mjs` (in the repo, not in the npm package)
   reports what recent sessions cost and how often failures repeat.
 
+### Fixed
+
+- token-eco builds its program on a machine where rustup has no default
+  toolchain. In 0.1.1 cargo refused to run there and the plugin stayed idle.
+
 ### Known issues
 
 - token-eco's saving is not measured. The expected gain is about 1-2% of cost.

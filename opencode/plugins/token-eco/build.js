@@ -33,7 +33,10 @@ export function startBuildIfMissing({ root, bundled, homeProgram, env, spawn = s
   mkdirSync(dirname(bundled), { recursive: true })
   if (!takeLock(lock)) return null
   const release = () => unlinkSync(lock)
-  const child = spawn("cargo", ["install", "--path", root, "--root", root, "--locked", "--quiet"], { stdio: ["ignore", "ignore", "pipe"] })
+  // In root, where rustup finds rust-toolchain.toml: a fresh rustup has no default toolchain,
+  // and there cargo runs nowhere else.
+  const options = { cwd: root, stdio: ["ignore", "ignore", "pipe"] }
+  const child = spawn("cargo", ["install", "--path", root, "--root", root, "--locked", "--quiet"], options)
   child.on("error", (error) => {
     release()
     log(`token-eco: cannot run cargo (${error.code ?? error.message}); the plugin stays idle until a program is installed`)

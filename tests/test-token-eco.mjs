@@ -61,8 +61,8 @@ class FakeCargo {
   constructor(mode) {
     this.mode = mode
   }
-  spawn = (command, args) => {
-    this.calls.push([command, args])
+  spawn = (command, args, options) => {
+    this.calls.push([command, args, options])
     const child = new EventEmitter()
     child.stderr = new EventEmitter()
     queueMicrotask(() => {
@@ -111,6 +111,7 @@ test("the first load builds the program when none is installed", async () => {
   await finished(child)
   assert.equal(cargo.calls.length, 1)
   assert.deepEqual(cargo.calls[0].slice(0, 2), ["cargo", ["install", "--path", paths.root, "--root", paths.root, "--locked", "--quiet"]])
+  assert.equal(cargo.calls[0][2].cwd, paths.root, "rustup reads rust-toolchain.toml from the working directory")
   assert.equal(existsSync(paths.bundled), true, "the program is in bin/")
   assert.equal(existsSync(join(paths.root, "bin/.building")), false, "the lock is released")
 })
