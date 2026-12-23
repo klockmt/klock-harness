@@ -34,8 +34,10 @@ Three plugins live in this repo:
 
 - **commit-rules** refuses the first `git commit` of a session and shows the
   commit rules, so the message gets written by them. It always refuses
-  attribution trailers and identity overrides. If the hook itself fails, the
-  commit goes through.
+  attribution trailers and identity overrides. It also holds every `git push`
+  once, with a list of what to review in its commits; the same command goes
+  through when run again within 30 minutes. If the hook itself fails, the
+  command goes through.
 - **compact-cap** lowers the input limit of models with a very large window and
   turns off OpenCode's own cap for Claude models.
 - **token-eco** leaves tools that a repository's sessions never use out of new
@@ -112,7 +114,7 @@ sequenceDiagram
     participant TE as token-eco
 
     OC->>CR: before the command
-    CR-->>OC: refuse the session's first git commit, with the rules
+    CR-->>OC: refuse the session's first git commit, with the rules,<br/>and hold each git push for a review
     OC->>RTK: before the command
     RTK-->>OC: a shorter version (git status → rtk git status)
     OC->>CM: before the command

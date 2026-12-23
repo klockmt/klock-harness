@@ -11,6 +11,8 @@ All notable changes to this project are listed here. The format follows
 - OpenCode gets the Exa MCP server (web search and fetch, no key needed) as the
   fallback for Parallel Search. The example rules say when to use it; a rules file
   of your own needs that line added.
+- The commit hook holds every `git push` once, in both agents, so its commits are
+  reviewed first. The same command goes through when run again within 30 minutes.
 
 ### Changed
 
