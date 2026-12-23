@@ -28,7 +28,7 @@ npx klock-harness             # show it, ask, then do it
 | Unused tools, failure loops | plugin `token-eco` | none |
 | Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
 | Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` | its own `/usage` |
-| Browser | `playwright-cli` on the system Chromium | the same, headless, set in `settings.json` |
+| Browser | `playwright-cli` on the system Chromium, if your shell exports `PLAYWRIGHT_MCP_EXECUTABLE_PATH=/usr/bin/chromium` | the same, headless, set in `settings.json` |
 
 Three plugins live in this repo:
 
@@ -173,6 +173,8 @@ it is yours to edit.
 or `yay`, which ask for their own confirmation and password. On other systems
 the installer says where to get them. `graphify install` adds a short section to
 your rules file, also when that is a private file linked with `--agents`.
+The agents, Chromium, `npm` and `uv` are not installed for you: when one is
+missing, the plan says what is skipped. Install it and run this again.
 
 ### From a script
 

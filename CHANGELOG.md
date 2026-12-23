@@ -15,7 +15,8 @@ First version, 0.1.0.
   change and asks first; `--yes` answers for scripts and `--dry-run` only shows.
 - `--agents FILE` links both agents to a private rules file. Without one, rules
   already in place stay, and an example is copied when there are none.
-- `--tools` installs the third-party tools and connects them to both agents.
+- `--tools` installs the third-party tools and connects them to both agents. When
+  Claude Code, OpenCode or Chromium is missing, it says what is skipped.
 - `--tailscale` moves OpenCode's server to the machine's Tailscale address.
 - token-eco, until now an npm package of its own (0.1.1). Its state folder and
   `TOKEN_ECO_*` variables are the same, and the old entry is replaced.
