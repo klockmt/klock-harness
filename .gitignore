@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+.env
+
+# token-eco: cargo's build folder and the program the plugin builds
+target/
+opencode/plugins/token-eco/bin/
+.crates.toml
+.crates2.json
