@@ -1,0 +1,51 @@
+{
+  "name": "klock-harness",
+  "version": "0.1.0",
+  "description": "A personal AI coding setup for OpenCode and Claude Code: rules, commit hook, plugins and MCP servers, installed with one command",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "klock-harness": "install.sh"
+  },
+  "files": [
+    "install.sh",
+    "lib",
+    "AGENTS.example.md",
+    "CHANGELOG.md",
+    "claude",
+    "hooks",
+    "skills",
+    "opencode/opencode.json",
+    "opencode/plugins/commit-rules",
+    "opencode/plugins/compact-cap",
+    "opencode/plugins/token-eco",
+    "token-eco/src",
+    "token-eco/Cargo.toml",
+    "token-eco/Cargo.lock",
+    "token-eco/rust-toolchain.toml",
+    "token-eco/LICENSE"
+  ],
+  "scripts": {
+    "test": "./check.sh"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "claude-code",
+    "coding-agent",
+    "dotfiles"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klockmt/klock-harness.git"
+  },
+  "bugs": {
+    "url": "https://github.com/klockmt/klock-harness/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "!win32"
+  ]
+}
