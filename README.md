@@ -220,6 +220,10 @@ The two ideas come from Microsoft's
 [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT); this is a
 separate implementation.
 
+It is on trial until 2027-01-20 and goes if it does not save at least 1%. In a
+clone, `node token-eco/report/report-sessions.mjs --days 30` prints what the
+sessions of that period cost, read from OpenCode's own database.
+
 ## Undo
 
 Settings first, files last, so nothing points at a missing file meanwhile.
