@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "parallel-search": {
+        "type": "remote",
+        "url": "https://search.parallel.ai/mcp"
+      }
+    }
+  },
+  "skills": [
+    "~/.claude/plugins/synced"
+  ],
+  "permissions": [
+    {
+      "action": "skill",
+      "resource": "built-in-browser",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "chrome-browser",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "computer-use",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "docs",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "google-workspace",
+      "effect": "deny"
+    }
+  ]
+}
