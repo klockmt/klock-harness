@@ -1,5 +1,5 @@
 // OpenCode plugin: passes turns and tool results to the token-eco program
-// (the Rust crate in this package), which decides; this file only applies its answer:
+// (the Rust crate in token-eco/, at the root of this repo), which decides; this file only applies its answer:
 // leave unused tools out of the request, add a note to a result that repeats a failure.
 // Any error leaves the request and the result as they were.
 import { spawnSync } from "node:child_process"
@@ -10,14 +10,15 @@ import { fileURLToPath } from "node:url"
 import { startBuildIfMissing } from "./build.js"
 
 const TIMEOUT_MS = 1_000
-// bin/token-eco is built into the package by build.js the first time the plugin loads
-const packageRoot = dirname(fileURLToPath(import.meta.url))
-const bundled = join(packageRoot, "bin/token-eco")
+// The crate, and what build.js builds in it the first time the plugin loads, stay out of this
+// folder: OpenCode watches a plugin's folder and reloads every plugin when a file in it changes.
+export const crateRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../token-eco")
+const bundled = join(crateRoot, "bin/token-eco")
 const homeProgram = join(homedir(), ".local/bin/token-eco")
 const OUTPUT_TAIL = 20_000 // errors come last; the rest of a long log is not needed
 const INPUT_HEAD = 2_000
 
-// programPath(): TOKEN_ECO_BIN, else the program the package built, else ~/.local/bin
+// programPath(): TOKEN_ECO_BIN, else the program build.js built, else ~/.local/bin
 export function programPath(env = process.env, builtPath = bundled) {
   if (env.TOKEN_ECO_BIN) return env.TOKEN_ECO_BIN
   return existsSync(builtPath) ? builtPath : homeProgram
@@ -66,7 +67,7 @@ export default {
   id: "klock-harness.token-eco",
   async setup(ctx) {
     try {
-      startBuildIfMissing({ root: packageRoot, bundled, homeProgram, env: process.env })
+      startBuildIfMissing({ root: crateRoot, bundled, homeProgram, env: process.env })
     } catch {
       // a failed build must not stop OpenCode: the plugin stays idle
     }

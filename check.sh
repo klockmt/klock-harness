@@ -21,7 +21,7 @@ step() {
 cargo_step() {
     local name=$1
     shift
-    step "$name" env -C opencode/plugins/token-eco cargo "$@"
+    step "$name" env -C token-eco cargo "$@"
 }
 
 for file in install.sh check.sh lib/*.sh hooks/*.sh tests/*.sh; do

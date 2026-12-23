@@ -2,8 +2,9 @@ import assert from "node:assert/strict"
 import { EventEmitter } from "node:events"
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs"
 import { homedir, tmpdir } from "node:os"
-import { dirname, join } from "node:path"
-import plugin, { addNote, programPath, toolResultOf, toolSizes } from "../opencode/plugins/token-eco/index.js"
+import { dirname, join, relative } from "node:path"
+import { fileURLToPath } from "node:url"
+import plugin, { addNote, crateRoot, programPath, toolResultOf, toolSizes } from "../opencode/plugins/token-eco/index.js"
 import { startBuildIfMissing } from "../opencode/plugins/token-eco/build.js"
 
 const tmp = mkdtempSync(join(tmpdir(), "token-eco-plugin-"))
@@ -94,6 +95,13 @@ test("the program is the one named by TOKEN_ECO_BIN, then the built one, then ~/
   assert.equal(programPath({ TOKEN_ECO_BIN: "/x/named" }, built), "/x/named")
   assert.equal(programPath({}, built), built)
   assert.equal(programPath({}, join(tmp, "not-built")), join(homedir(), ".local/bin/token-eco"))
+})
+
+// OpenCode reloads every plugin when a file in a plugin's folder changes (seen on 2.6.7)
+test("the crate and its build output are outside the plugin folder", () => {
+  const pluginFolder = fileURLToPath(new URL("../opencode/plugins/token-eco", import.meta.url))
+  assert.match(relative(pluginFolder, crateRoot), /^\.\./)
+  assert.equal(existsSync(join(crateRoot, "Cargo.toml")), true)
 })
 
 test("the first load builds the program when none is installed", async () => {
