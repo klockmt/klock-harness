@@ -97,6 +97,14 @@ unfake_all
 h=$(fresh_home nothing)
 install_from "$cache" "$h" --tools --yes
 check "no npm, no uv: exits 0 and says what is needed" '[[ $rc == 0 ]] && grep -q "needs npm" <<<"$out" && grep -q "needs uv" <<<"$out"'
+check "no agents: says which connections were skipped" 'grep -q "claude is not installed" <<<"$out" && grep -q "opencode is not installed" <<<"$out"'
+check "no Chromium: says playwright-cli has no browser" 'grep -q "/no-chromium is not there" <<<"$out"'
+fake_agents && fake chromium
+install_from "$cache" "$h" CHROMIUM="$fakes/chromium" --tools --dry-run
+check "Chromium not set for OpenCode's shell: names the variable" 'grep -qF "PLAYWRIGHT_MCP_EXECUTABLE_PATH=$fakes/chromium" <<<"$out"'
+check "agents and Chromium there: nothing reported missing" '! grep -q "claude is not\|opencode is not\|chromium is not" <<<"$out"'
+install_from "$cache" "$h" CHROMIUM="$fakes/chromium" PLAYWRIGHT_MCP_EXECUTABLE_PATH="$fakes/chromium" --tools --dry-run
+check "Chromium set for OpenCode's shell: no note" '! grep -q "note: OpenCode runs" <<<"$out"'
 
 # A tool that fails to install does not stop the rest, but the run does not claim success.
 unfake_all && fake_managers && fake_agents && fake npm 'exit 1'

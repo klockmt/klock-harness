@@ -2,7 +2,7 @@
 # Third-party tools step of install.sh, only with --tools. Each tool that is missing is
 # installed, then connected to the agents; what is already there is left alone.
 # A step that fails warns and lets the others go on.
-# Reads DRY_RUN, WITH_TOOLS, CLAUDE_DIR and OPENCODE_DIR from it.
+# Reads DRY_RUN, WITH_TOOLS, CHROMIUM, CLAUDE_DIR and OPENCODE_DIR from it.
 
 TOOL_FAILURES=0
 PLANNED_TOOLS=" " # tools the plan would install, which later steps of the plan count on
@@ -98,6 +98,18 @@ connect_skills() {
     fi
 }
 
+# note_missing_programs: say which connections are skipped, and why. The agents and the
+# browser come from the system's packages, so they are not installed here.
+note_missing_programs() {
+    has claude || note "claude is not installed: its ai-memory and context-mode plugins are skipped. Install Claude Code, then run this again"
+    has opencode || note "opencode is not installed: its context-mode, rtk and ai-memory plugins, and ai-memory's service, are skipped. Install OpenCode, then run this again"
+    if [[ ! -x $CHROMIUM ]]; then
+        note "$CHROMIUM is not there: playwright-cli has no browser. Install Chromium, then run this again"
+    elif has opencode && [[ ${PLAYWRIGHT_MCP_EXECUTABLE_PATH:-} != "$CHROMIUM" ]]; then
+        note "OpenCode runs playwright-cli with your shell's environment: export PLAYWRIGHT_MCP_EXECUTABLE_PATH=$CHROMIUM there"
+    fi
+}
+
 # backup_settings: the tools below edit these files too, so the backups come first.
 backup_settings() {
     if [[ $DRY_RUN == 1 ]]; then return 0; fi
@@ -116,6 +128,7 @@ install_tools() {
         export PATH="$HOME/.local/bin:$PATH"
         ;;
     esac
+    note_missing_programs
     backup_settings
     aur_tool rtk rtk-bin https://github.com/rtk-ai/rtk
     aur_tool ai-memory ai-memory-bin https://github.com/akitaonrails/ai-memory

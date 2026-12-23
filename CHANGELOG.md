@@ -15,12 +15,21 @@ First version, 0.1.0.
   change and asks first; `--yes` answers for scripts and `--dry-run` only shows.
 - `--agents FILE` links both agents to a private rules file. Without one, rules
   already in place stay, and an example is copied when there are none.
-- `--tools` installs the third-party tools and connects them to both agents.
+- `--tools` installs the third-party tools and connects them to both agents. When
+  Claude Code, OpenCode or Chromium is missing, it says what is skipped.
 - `--tailscale` moves OpenCode's server to the machine's Tailscale address.
 - token-eco, until now an npm package of its own (0.1.1). Its state folder and
   `TOKEN_ECO_*` variables are the same, and the old entry is replaced.
 - `token-eco/report/report-sessions.mjs` (in the repo, not in the npm package)
   reports what recent sessions cost and how often failures repeat.
+- `docs/PITFALLS.md` (in the repo, not in the npm package): bugs found, their
+  cause, the rule each one left and the test that keeps it.
+- `docs/STATUS.md` (same): what works, since when, and what was not checked.
+
+### Fixed
+
+- token-eco builds its program on a machine where rustup has no default
+  toolchain. In 0.1.1 cargo refused to run there and the plugin stayed idle.
 
 ### Known issues
 
