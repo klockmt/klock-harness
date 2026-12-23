@@ -19,6 +19,8 @@ First version, 0.1.0.
 - `--tailscale` moves OpenCode's server to the machine's Tailscale address.
 - token-eco, until now an npm package of its own (0.1.1). Its state folder and
   `TOKEN_ECO_*` variables are the same, and the old entry is replaced.
+- `token-eco/report/report-sessions.mjs` (in the repo, not in the npm package)
+  reports what recent sessions cost and how often failures repeat.
 
 ### Known issues
 
