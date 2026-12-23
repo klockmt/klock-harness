@@ -58,6 +58,9 @@ await expect("non-commit shell command passes", "allow", cb, "shell", "git statu
 await expect("other tools are ignored", "allow", cb, "read", "git commit -m z", "s4")
 await expect("attribution trailer is denied", "deny", cb, "shell", 'git commit -m x -m "Co-Authored-By: a <b@c>"', "s5")
 await expect("attribution trailer is still denied on retry", "deny", cb, "shell", 'git commit -m x -m "Co-Authored-By: a <b@c>"', "s5")
+const push = await expect("git push is denied for a review", "deny", cb, "shell", "git push", "s8")
+if (push.includes("git log")) ok("push message says how to list the commits"); else fail("push message says how to list the commits")
+await expect("the push passes after the review", "allow", cb, "shell", "git push", "s8")
 await expect("missing command passes", "allow", cb, "shell", undefined, "s6")
 
 process.env.COMMIT_RULES_HOOK = join(tmp, "no-such-hook.sh")

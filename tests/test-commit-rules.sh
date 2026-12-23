@@ -37,6 +37,20 @@ expect "attribution trailer is still denied on retry" deny s7 'git commit -m "x"
 expect "identity override is denied" deny s8 'git -c user.name=x commit -m z'
 expect "identity override is still denied on retry" deny s8 'git -c user.name=x commit -m z'
 
+expect "git push is denied for a review" deny p1 'git push origin beta'
+expect "the same push passes after the review" allow p1 'git push origin beta'
+expect "the next push is reviewed again" deny p1 'git push origin beta'
+expect "another push does not use up that review" deny p1 'git push origin main'
+expect "git -C form is a push" deny p2 'git -C repo push'
+expect "a push followed by ; is a push" deny p3 'git push; git status'
+expect "git stash push is ignored" allow p4 'git stash push'
+expect "a push chained to a commit gets the commit rules" deny p5 'git commit -m z && git push'
+expect "and then the review" deny p5 'git commit -m z && git push'
+expect "and then runs" allow p5 'git commit -m z && git push'
+decide p6 'git push' >/dev/null
+find "$tmp/state" -name 'p6*' -exec touch -t 202001010000 {} +
+expect "an old review does not count" deny p6 'git push'
+
 reason=$(jq -n '{session_id: "s10", tool_name: "Bash", tool_input: {command: "git commit -m z"}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason' 2>/dev/null)
 case "$reason" in
   *RULES-MARKER*) echo "ok    deny reason carries the rules" ;;

@@ -1,6 +1,6 @@
 ---
 name: commit-style
-description: Write Conventional Commits messages in the user's style (terse, intent over diff, imperative, 72-char cap, body only for the why or breaking changes). Use for "write a commit", "commit message", "/commit-style", or when changes are staged and the user asks to commit. Generates the message; runs git only when the user asked for the commit.
+description: Write Conventional Commits messages in the user's style (terse, intent over diff, imperative, 72-char cap, body only for the why or breaking changes). Use for "write a commit", "commit message", "/commit-style", or when changes are staged and the user asks to commit. Generates the message; runs git only when the user or their rules ask for the commit.
 ---
 
 Write commit messages terse and exact. Conventional Commits format. No fluff. Why over what.
@@ -33,7 +33,7 @@ Write commit messages terse and exact. Conventional Commits format. No fluff. Wh
 
 **Auto-clarity:** always write a body for breaking changes, security fixes, data migrations, and reverts. Never compress these to subject-only. A future debugger needs the context.
 
-**Boundaries:** this skill sets the message rules. Stage only the change being committed, and never amend unless the user asks. Run git commit only when the user asks for the commit. Output the message as a code block, ready to paste.
+**Boundaries:** this skill sets the message rules. Stage only the change being committed, and never amend unless the user asks. Run git commit only when the user or their rules (`AGENTS.md`, `CLAUDE.md`) ask for it. Otherwise output the message as a code block, ready to paste.
 
 ## Before every commit
 
