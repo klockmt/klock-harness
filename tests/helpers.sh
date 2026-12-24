@@ -23,7 +23,7 @@ finish() {
 
 basics=$tmp/basics
 mkdir -p "$basics"
-for program in bash env cat jq mkdir mv cp ln rm readlink dirname basename diff grep sed sort find head chmod; do
+for program in bash env cat jq mkdir mv cp ln rm readlink dirname basename diff grep sed sort find head chmod mktemp; do
     ln -s "$(command -v "$program")" "$basics/$program"
 done
 

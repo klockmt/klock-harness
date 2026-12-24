@@ -64,6 +64,12 @@ Three plugins live in this repo:
 | markitdown | fallback for files anydoc refuses | uv, `markitdown` without its audio extra |
 | [playwright-cli](https://github.com/microsoft/playwright-cli) | browser automation from the shell | npm, `@playwright/cli` |
 | [context-mode](https://github.com/mksglu/context-mode) | keeps large outputs out of the conversation, in a searchable index | plugin for each agent |
+| [security-audit](https://github.com/cloudflare/security-audit-skill) | skill: security questions, the review of a change, or the audit of a whole codebase | its repo (MIT), copied at a fixed commit |
+
+security-audit starts many agents for a full audit; its README gives the cost and
+advises a container for code you do not trust. The installer never updates the
+copy: to get the commit of a newer klock-harness, delete
+`~/.claude/skills/security-audit` and run `--tools` again.
 
 The setup also uses [gitleaks](https://github.com/gitleaks/gitleaks) before a
 push and [freeLLMapi](https://github.com/tashfeenahmed/freellmapi), a local
@@ -265,7 +271,7 @@ Settings first, files last, so nothing points at a missing file meanwhile.
    `~/.local/state/token-eco` for what token-eco learned.
 
 Tools installed with `--tools` stay; remove them with the package manager in the
-table above.
+table above, and security-audit with `rm -r ~/.claude/skills/security-audit`.
 
 ## Checks
 

@@ -38,7 +38,8 @@ hook, OpenCode plugins and MCP servers. Shows what will change and asks before c
       --agents FILE  use FILE as the global rules of both agents, by link
                      (same as KLOCK_HARNESS_AGENTS=FILE)
       --tools        also install the third-party tools: ai-memory, rtk, graphify,
-                     anydoc, markitdown, playwright-cli, context-mode
+                     anydoc, markitdown, playwright-cli, context-mode, and the
+                     security-audit skill
       --tailscale    move OpenCode's server to this machine's Tailscale address
   -h, --help         show this text
 USAGE

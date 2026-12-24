@@ -19,6 +19,9 @@ All notable changes to this project are listed here. The format follows
 - Skill `grill-me`, with the `grilling` skill it calls, from
   [mattpocock/skills](https://github.com/mattpocock/skills): type `/grill-me` and
   the agent questions your plan until nothing is left open, in both agents.
+- `--tools` also installs Cloudflare's
+  [security-audit](https://github.com/cloudflare/security-audit-skill) skill, a
+  copy at a fixed commit, in both agents.
 
 ### Changed
 

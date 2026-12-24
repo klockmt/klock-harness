@@ -100,6 +100,32 @@ connect_skills() {
     fi
 }
 
+# fetch_skill NAME URL COMMIT: skills/NAME of a git repository, as a copy. It is moved into
+# place whole, so a failed download never passes for an installed skill.
+fetch_skill() {
+    local name=$1 url=$2 commit=$3 work failed=0
+    mkdir -p "$CLAUDE_DIR/skills"
+    work=$(mktemp -d "$CLAUDE_DIR/.$name.XXXXXX") || return 1
+    git -C "$work" init -q &&
+        git -C "$work" fetch -q --depth 1 "$url" "$commit" &&
+        git -C "$work" checkout -q FETCH_HEAD &&
+        mv "$work/skills/$name" "$CLAUDE_DIR/skills/$name" || failed=1
+    rm -rf "$work"
+    return "$failed"
+}
+
+# connect_audit_skill: Cloudflare's security-audit. A copy, not a link into a clone: its
+# files must not change during an audit. It brings scripts, so read them before moving the
+# commit; the project has no tags.
+connect_audit_skill() {
+    if [[ -e $CLAUDE_DIR/skills/security-audit ]]; then return 0; fi
+    if ! has git; then
+        note "the security-audit skill needs git. Install it, then run this again"
+        return 0
+    fi
+    try fetch_skill security-audit https://github.com/cloudflare/security-audit-skill ff8913ca900023b4b50b7d0db54fb9c321d7d29f
+}
+
 # note_missing_programs: say which connections are skipped, and why. The agents and the
 # browser come from the system's packages, so they are not installed here.
 note_missing_programs() {
@@ -140,6 +166,7 @@ install_tools() {
     # Document extras only: [all] adds audio transcription, which uploads audio to Google.
     uv_tool markitdown 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'
     connect_skills
+    connect_audit_skill
     connect_context_mode
     connect_ai_memory
 }
