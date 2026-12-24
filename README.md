@@ -24,12 +24,18 @@ npx klock-harness             # show it, ask, then do it
 | Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
 | Commit style | skill `commit-style` | the same skill |
 | Bilibili and Xiaohongshu | skill `bili-xhs`: search and read both without an account | the same skill; Xiaohongshu through its own web search |
+| Plan interview | skill `grill-me`: type `/grill-me` and it questions your plan until nothing is left open | the same skill |
 | MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
 | Compaction | plugin `compact-cap`: at 600k tokens on models with a larger window | its own |
 | Unused tools, failure loops | plugin `token-eco` | none |
 | Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
 | Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` | its own `/usage` |
 | Browser | `playwright-cli` on the system Chromium, if your shell exports `PLAYWRIGHT_MCP_EXECUTABLE_PATH=/usr/bin/chromium` | the same, headless, set in `settings.json` |
+
+`grill-me`, and the `grilling` skill it calls, are unmodified copies from
+[mattpocock/skills](https://github.com/mattpocock/skills) (MIT), commit
+`688f28b`. The agent can also start `grilling` by itself when you ask to be
+grilled.
 
 Three plugins live in this repo:
 
@@ -249,7 +255,7 @@ Settings first, files last, so nothing points at a missing file meanwhile.
 2. Remove the links, then bring back rules that were set aside, if any:
 
    ```sh
-   rm ~/.claude/skills/commit-style ~/.claude/skills/bili-xhs
+   rm ~/.claude/skills/{commit-style,bili-xhs,grill-me,grilling}
    for f in ~/.claude/CLAUDE.md ~/.config/opencode/AGENTS.md; do
        if [ -e "$f.pre-harness" ]; then mv -f "$f.pre-harness" "$f"; fi
    done

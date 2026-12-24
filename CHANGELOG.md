@@ -16,6 +16,9 @@ All notable changes to this project are listed here. The format follows
 - Skill `bili-xhs`: search and read Bilibili (videos, their numbers, the top
   comments) and Xiaohongshu (notes), in both agents, without an account and with
   nothing to install. Not covered: Bilibili subtitles, which need an account.
+- Skill `grill-me`, with the `grilling` skill it calls, from
+  [mattpocock/skills](https://github.com/mattpocock/skills): type `/grill-me` and
+  the agent questions your plan until nothing is left open, in both agents.
 
 ### Changed
 

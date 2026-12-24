@@ -30,8 +30,8 @@ usage() {
     cat <<'USAGE'
 Usage: klock-harness [options]
 
-Installs rules, the commit-style and bili-xhs skills, a commit hook, OpenCode plugins
-and MCP servers. Shows what will change and asks before changing it.
+Installs rules, skills (commit-style, bili-xhs, grill-me with its grilling), a commit
+hook, OpenCode plugins and MCP servers. Shows what will change and asks before changing it.
 
   -y, --yes          do not ask (needed when there is no terminal)
   -n, --dry-run      only show what would change (same as DRY_RUN=1)
@@ -85,8 +85,10 @@ check_input() {
 all_steps() {
     place_files
     link_rules
-    link "$ROOT/skills/commit-style" "$CLAUDE_DIR/skills/commit-style"
-    link "$ROOT/skills/bili-xhs" "$CLAUDE_DIR/skills/bili-xhs"
+    local skill
+    for skill in commit-style bili-xhs grill-me grilling; do
+        link "$ROOT/skills/$skill" "$CLAUDE_DIR/skills/$skill"
+    done
     opencode_settings
     install_tools
     configure_claude
