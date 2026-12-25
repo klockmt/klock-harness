@@ -24,7 +24,7 @@ npx klock-harness             # show it, ask, then do it
 | Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
 | Commit style | skill `commit-style` | the same skill |
 | MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
-| Compaction | plugin `compact-cap`: at 250k tokens on models with a larger window; plugin `compact-idle`: large Claude sessions after 50 idle minutes | its own |
+| Compaction | plugin `compact-cap`: at 400k tokens; models with a smaller window near the end of their own; plugin `compact-idle`: large Claude sessions after 50 idle minutes | its own |
 | Unused tools, failure loops | plugin `token-eco` | none |
 | Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
 | Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` | its own `/usage` |
