@@ -8,6 +8,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- New OpenCode plugin `compact-idle`: a Claude session of 150k tokens or more is
+  compacted after 50 idle minutes, while its prompt cache still works. You may come
+  back to a summarized conversation.
 - OpenCode gets the Exa MCP server (web search and fetch, no key needed) as the
   fallback for Parallel Search. The example rules say when to use it; a rules file
   of your own needs that line added.
@@ -16,11 +19,21 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- OpenCode compacts at 400k tokens instead of 600k, on every provider's models.
+  Models with a smaller window keep compacting near the end of their own. Replayed
+  over real sessions, this cost about 5% less; what an earlier compaction does to
+  the quality of answers is not measured.
 - The `commit-style` skill also commits when your rules file asks for it, not only
   when you do.
 
 ### Fixed
 
+- token-eco's session report used outdated prices (cache reads at twice their API
+  price) and one price for every model. It now gives the cost per model family,
+  both in API prices and in estimated use of a subscription's limits.
+- token-eco: a compaction reuses the prompt cache again. The tools left out of a
+  session came back in its compaction request, so the provider wrote the whole
+  conversation to the cache again, which cost far more than the pruning saved.
 - `--tools` no longer stops at rtk's question about sending usage statistics. It
   answers no; a choice you made before is kept (`rtk telemetry status`).
 

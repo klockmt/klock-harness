@@ -24,13 +24,13 @@ npx klock-harness             # show it, ask, then do it
 | Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
 | Commit style | skill `commit-style` | the same skill |
 | MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
-| Compaction | plugin `compact-cap`: at 600k tokens on models with a larger window | its own |
+| Compaction | plugin `compact-cap`: at 400k tokens; models with a smaller window near the end of their own; plugin `compact-idle`: large Claude sessions after 50 idle minutes | its own |
 | Unused tools, failure loops | plugin `token-eco` | none |
 | Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
 | Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` | its own `/usage` |
 | Browser | `playwright-cli` on the system Chromium, if your shell exports `PLAYWRIGHT_MCP_EXECUTABLE_PATH=/usr/bin/chromium` | the same, headless, set in `settings.json` |
 
-Three plugins live in this repo:
+Four plugins live in this repo:
 
 - **commit-rules** refuses the first `git commit` of a session and shows the
   commit rules, so the message gets written by them. It always refuses
@@ -40,6 +40,10 @@ Three plugins live in this repo:
   command goes through.
 - **compact-cap** lowers the input limit of models with a very large window and
   turns off OpenCode's own cap for Claude models.
+- **compact-idle** compacts a Claude session of 150k tokens or more once it has
+  been idle for 50 minutes, just before its prompt cache expires, so coming back
+  does not write the whole conversation to the cache again. Restarting OpenCode
+  forgets the wait.
 - **token-eco** leaves tools that a repository's sessions never use out of new
   sessions, and adds a note when the same failure comes back a third time in one
   turn. It never blocks anything. See [below](#token-eco).
@@ -78,7 +82,7 @@ flowchart TB
         prtk["rtk"]
         pmem["ai-memory"]
         pctx["context-mode"]
-        pcap["compact-cap"]
+        pcap["compact-cap · compact-idle"]
         peco["token-eco"]
     end
 

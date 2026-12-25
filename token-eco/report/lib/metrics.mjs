@@ -1,9 +1,22 @@
 // Pure token and failure metrics for token-eco Step 0, shared by the session
 // report and the benchmark runner. No I/O here.
 
-// Cache-aware cost in input-price units (Anthropic ratios: cache write 1.25x,
-// cache read 0.1x, output 5x input). Reasoning is billed as output.
-export const COST_WEIGHTS = { input: 1, cacheWrite: 1.25, cacheRead: 0.1, output: 5 }
+// Price of each model family per token, in Opus input tokens. `api`: Anthropic's prices for the 5.5 and
+// 5.6 models with the 1-hour cache OpenCode's Claude sessions use (2026-12). `subscription`: how fast
+// tokens use up a plan's limits. Anthropic does not publish that: these are community measurements
+// (2026-10), which fit this machine's own limit readings up to 2026-12-21. They can change unannounced.
+// shortcut: Haiku's 5x API price above 100k tokens is not counted, add it if Haiku becomes a main model.
+const API = { input: 1, cacheWrite: 2, cacheRead: 0.05, output: 5 }
+const SUBSCRIPTION = { input: 1, cacheWrite: 1.25, cacheRead: 0.025, output: 5 }
+export const COST_WEIGHTS = {
+  opus: { api: API, subscription: SUBSCRIPTION },
+  sonnet: { api: scaled(API, 0.5), subscription: scaled(SUBSCRIPTION, 0.68) },
+  haiku: { api: scaled({ ...API, cacheRead: 0.1 }, 0.025), subscription: scaled(SUBSCRIPTION, 0.2) },
+}
+
+function scaled(weights, factor) {
+  return Object.fromEntries(Object.entries(weights).map(([kind, weight]) => [kind, weight * factor]))
+}
 
 // stepUsage(tokens): flat usage from OpenCode's `tokens` shape
 // ({ input, output, reasoning, cache: { read, write } }); missing fields are 0.
@@ -18,7 +31,7 @@ export function stepUsage(tokens) {
   }
 }
 
-// addUsage(a, b): field-wise sum of two flat usages
+// addUsage(a, b): field-wise sum of two flat usages or costs
 export function addUsage(a, b) {
   const sum = {}
   for (const key of Object.keys(a)) sum[key] = a[key] + (b[key] ?? 0)
@@ -27,10 +40,16 @@ export function addUsage(a, b) {
 
 export const ZERO_USAGE = Object.freeze(stepUsage({}))
 
-// cacheAwareCost(usage): cost in input-price units, e.g. 1000 cache reads = 100
-export function cacheAwareCost(u) {
-  const w = COST_WEIGHTS
-  return u.input * w.input + u.cacheWrite * w.cacheWrite + u.cacheRead * w.cacheRead + (u.output + u.reasoning) * w.output
+export const ZERO_COST = Object.freeze({ api: 0, subscription: 0 })
+
+// cacheAwareCost(usage, modelID): { api, subscription } in Opus input tokens, e.g. 1000 cache reads
+// on "opus" = { api: 50, subscription: 25 }. Zero for models without a Claude price.
+export function cacheAwareCost(u, modelID = "") {
+  const family = Object.keys(COST_WEIGHTS).find((name) => modelID.includes(name))
+  if (!family) return { ...ZERO_COST }
+  const price = (w) =>
+    u.input * w.input + u.cacheWrite * w.cacheWrite + u.cacheRead * w.cacheRead + (u.output + u.reasoning) * w.output
+  return { api: price(COST_WEIGHTS[family].api), subscription: price(COST_WEIGHTS[family].subscription) }
 }
 
 // contextSize(usage): tokens the model read in one step
