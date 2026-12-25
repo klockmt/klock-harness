@@ -6,7 +6,7 @@
 // This lowers the input limit of large models instead; smaller ones keep their own.
 const COMPACT_AT = 400_000
 // shortcut: assumes OpenCode's default compaction.buffer (15%), change both together.
-const WINDOW = Math.ceil(COMPACT_AT / 0.85)
+const WINDOW = Math.round(COMPACT_AT / 0.85)
 
 export default {
   id: "klock-harness.compact-cap",
