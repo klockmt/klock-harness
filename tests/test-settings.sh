@@ -28,7 +28,7 @@ check "migration: nothing points at the old location" '! grep -q /old/place "$(s
 check "migration: commit hook registered once" '[[ $(count_hook "$(settings "$h")" "$hook") == 1 ]]'
 check "migration: a hook of the same name elsewhere is kept" '[[ $(count_hook "$(settings "$h")" /my/hooks/commit-rules.sh) == 1 ]]'
 expected=$(jq -cn --arg p "$plugins" '["mine", "-opencode.provider.claude-context-caps", "context-mode", "/home/me/.config/opencode/plugins/commit-rules",
-    {"package": "with-options", "options": {"a": 1}}, "\($p)/commit-rules", "opencode-session-comms@0.2.1", "\($p)/compact-cap", "\($p)/token-eco"]')
+    {"package": "with-options", "options": {"a": 1}}, "\($p)/commit-rules", "opencode-session-comms@0.2.1", "\($p)/compact-cap", "\($p)/compact-idle", "\($p)/token-eco"]')
 check "migration: plugin list has the new entries once, the user's own kept, token-eco last" '[[ $(jq -c .plugins "$(oc "$h")") == "$expected" ]]'
 check "migration: usage plugin pinned in cli.json, forks and settings kept" '[[ $(jq -c "[.plugins, .highlights]" "$(cli "$h")") == "[[\"other-tui\",\"opencode-cc-usage-fork\",\"opencode-cc-usage@0.2.0\"],false]" ]]'
 check "MCP servers added, own server kept, old playwright server gone" '[[ $(jq -c ".mcp.servers | keys" "$(oc "$h")") == "[\"context7\",\"exa\",\"mine\",\"parallel-search\"]" ]]'

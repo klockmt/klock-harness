@@ -31,7 +31,10 @@ class FakeSessionStore {
 
 // metrics
 check("stepUsage fills missing fields", metrics.stepUsage({ input: 3 }), { input: 3, output: 0, reasoning: 0, cacheRead: 0, cacheWrite: 0 })
-check("cacheAwareCost weights", metrics.cacheAwareCost(metrics.stepUsage(tokens(100, 10, 1000, 100, 10))), 100 + 125 + 100 + 100)
+const usage = metrics.stepUsage(tokens(100, 10, 1000, 100, 10))
+check("cost of an Opus step", metrics.cacheAwareCost(usage, "opus"), { api: 100 + 200 + 50 + 100, subscription: 100 + 125 + 25 + 100 })
+check("Sonnet costs half of Opus on the API", metrics.cacheAwareCost(usage, "claude-sonnet-5-6").api, 225)
+check("a model without a Claude price costs nothing", metrics.cacheAwareCost(usage, "big-pickle"), { api: 0, subscription: 0 })
 check("contextSize sums the read side", metrics.contextSize(metrics.stepUsage(tokens(1, 50, 10, 100))), 111)
 check("error status is a failure", metrics.isToolFailure(errored("read", "/a")), true)
 check("shell exit 2 is a failure", metrics.isToolFailure(shell("make", 2)), true)
@@ -45,9 +48,9 @@ check("findLoops ignores successes", metrics.findLoops([shell("make", 0), shell(
 // session report
 const msg = (id, seq, type, data = {}) => ({ id, seq, type, data })
 const messages = [
-  msg("u1", 1, "user"), msg("a1", 2, "assistant", { tokens: tokens(10, 5, 100, 0) }),
-  msg("u2", 3, "user"), msg("a2", 4, "assistant", { tokens: tokens(10, 5, 200, 0) }),
-  msg("a3", 5, "assistant", { tokens: tokens(10, 5, 300, 0) }),
+  msg("u1", 1, "user"), msg("a1", 2, "assistant", { model: { id: "opus" }, tokens: tokens(10, 5, 100, 0) }),
+  msg("u2", 3, "user"), msg("a2", 4, "assistant", { model: { id: "opus" }, tokens: tokens(10, 5, 200, 0) }),
+  msg("a3", 5, "assistant", { model: { id: "opus" }, tokens: tokens(10, 5, 300, 0) }),
 ]
 const parts = [
   { message_id: "a1", data: shell("ls", 0) },
@@ -62,7 +65,8 @@ check("summary counts", [sum.turns, sum.steps, sum.tool_calls, sum.tool_failures
 check("summary finds the loop turn", [sum.turns_with_loop, sum.loops], [1, [{ fingerprint: "shell|make", count: 3 }]])
 check("summary mean context", sum.mean_context_per_step, 210)
 check("summary tool use by project", sum.tool_use_by_project, { "/repo": { shell: 4 } })
-check("loop cost share", sum.loop_cost_share, Math.round((120 / 165) * 10000) / 10000)
+check("cost in both units", sum.cost_units, { api: 135, subscription: 120 })
+check("loop cost share", sum.loop_cost_share, { api: 0.7037, subscription: 0.6875 })
 
 // loader
 const store = new FakeSessionStore([{ id: "s1", directory: "/repo", messages, parts }])

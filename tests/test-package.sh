@@ -11,7 +11,7 @@ export npm_config_cache=$tmp/npm-cache npm_config_update_notifier=false npm_conf
 tarball=$tmp/$(cd "$repo" && npm pack --silent --pack-destination "$tmp")
 files=$(tar -tf "$tarball" | sed 's#^package/##' | sort)
 check "the tarball exists" '[[ -s $tarball ]]'
-check "packed: installer, libraries, rules, hook, skill, plugins" 'for f in install.sh lib/files.sh lib/config.sh lib/tools.sh AGENTS.example.md hooks/commit-rules.sh skills/commit-style/SKILL.md skills/bili-xhs/{SKILL.md,bili.sh} skills/{grill-me,grilling}/{SKILL.md,LICENSE} claude/settings.json opencode/opencode.json opencode/plugins/{commit-rules,compact-cap,token-eco}/index.js opencode/plugins/token-eco/build.js token-eco/{Cargo.toml,Cargo.lock,LICENSE,src/main.rs} LICENSE README.md; do grep -qxF "$f" <<<"$files" || { echo "missing: $f"; exit 1; }; done'
+check "packed: installer, libraries, rules, hook, skill, plugins" 'for f in install.sh lib/files.sh lib/config.sh lib/tools.sh AGENTS.example.md hooks/commit-rules.sh skills/commit-style/SKILL.md skills/bili-xhs/{SKILL.md,bili.sh} skills/{grill-me,grilling}/{SKILL.md,LICENSE} claude/settings.json opencode/opencode.json opencode/plugins/{commit-rules,compact-cap,compact-idle,token-eco}/index.js opencode/plugins/token-eco/build.js token-eco/{Cargo.toml,Cargo.lock,LICENSE,src/main.rs} LICENSE README.md; do grep -qxF "$f" <<<"$files" || { echo "missing: $f"; exit 1; }; done'
 check "not packed: docs, tests, build output, check script" '! grep -E "(^|/)(docs|tests?|target|bin)/|check\.sh|\.crates" <<<"$files"'
 
 run_npx() {
