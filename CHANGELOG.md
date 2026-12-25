@@ -21,6 +21,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- token-eco: a compaction reuses the prompt cache again. The tools left out of a
+  session came back in its compaction request, so the provider wrote the whole
+  conversation to the cache again, which cost far more than the pruning saved.
 - `--tools` no longer stops at rtk's question about sending usage statistics. It
   answers no; a choice you made before is kept (`rtk telemetry status`).
 
