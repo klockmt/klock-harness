@@ -16,6 +16,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- OpenCode compacts at 250k tokens instead of 600k, and models with a window from
+  about 295k up are now covered too. Replayed over real sessions, this cost about
+  11% less; what an earlier compaction does to the quality of answers is not
+  measured.
 - The `commit-style` skill also commits when your rules file asks for it, not only
   when you do.
 

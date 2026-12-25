@@ -92,7 +92,7 @@ opencode_settings() {
           then del(.mcp.servers.playwright) else . end'
 }
 
-# opencode_plugins: compact-cap makes sessions compact at 600k tokens; OpenCode's own cap
+# opencode_plugins: compact-cap makes sessions compact at 250k tokens; OpenCode's own cap
 # for Claude models (near 367k) goes off for it. token-eco goes last: context-mode moves
 # big results to its index, and a note added before that would go with them.
 # opencode-cc-usage (Claude plan usage in the footer) has only a TUI part, and OpenCode keeps

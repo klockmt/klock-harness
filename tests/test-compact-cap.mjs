@@ -27,13 +27,13 @@ async function capped(limit) {
 }
 
 const big = await capped({ context: 1_000_000 })
-check("1M model compacts at 600k", compactsAt(big), 600_000)
+check("1M model compacts at 250k", compactsAt(big), 250_000)
 check("1M model keeps its context limit", big.context, 1_000_000)
 check("1M model keeps its output limit", big.output, 32_000)
-check("4M model compacts at 600k", compactsAt(await capped({ context: 4_194_304 })), 600_000)
-check("large input limit is lowered", compactsAt(await capped({ context: 1_048_576, input: 983_040 })), 600_000)
+check("4M model compacts at 250k", compactsAt(await capped({ context: 4_194_304 })), 250_000)
+check("large input limit is lowered", compactsAt(await capped({ context: 1_048_576, input: 983_040 })), 250_000)
 check("smaller input limit is kept", (await capped({ context: 1_050_000, input: 272_000 })).input, 272_000)
-check("432k model is untouched", (await capped({ context: 432_000 })).input, undefined)
+check("432k model compacts at 250k", compactsAt(await capped({ context: 432_000 })), 250_000)
 check("256k model is untouched", (await capped({ context: 256_000 })).input, undefined)
 check("model without limits is untouched", (await capped({})).input, undefined)
 
