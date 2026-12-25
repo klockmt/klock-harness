@@ -93,16 +93,17 @@ opencode_settings() {
 }
 
 # opencode_plugins: compact-cap makes sessions compact at 250k tokens; OpenCode's own cap
-# for Claude models (near 367k) goes off for it. token-eco goes last: context-mode moves
+# for Claude models (near 367k) goes off for it. compact-idle compacts before a long pause. token-eco goes last: context-mode moves
 # big results to its index, and a note added before that would go with them.
 # opencode-cc-usage (Claude plan usage in the footer) has only a TUI part, and OpenCode keeps
 # TUI-only plugins in cli.json.
 opencode_plugins() {
-    merge_json "$OPENCODE_DIR/opencode.json" "add the commit-rules, session-comms, compact-cap and token-eco plugins" \
+    merge_json "$OPENCODE_DIR/opencode.json" "add the commit-rules, session-comms, compact-cap, compact-idle and token-eco plugins" \
         --arg here "$ROOT/opencode/plugins" --arg old "$OLD_PLUGINS" --arg comms "$COMMS_PLUGIN" "$PUT_PLUGIN"'
         put_plugin("\($here)/commit-rules"; "\($old)/commit-rules$")
         | put_plugin($comms; "^opencode-session-comms(@|$)")
         | put_plugin("\($here)/compact-cap"; "\($old)/compact-cap$")
+        | put_plugin("\($here)/compact-idle"; "\($old)/compact-idle$")
         | put_plugin("-opencode.provider.claude-context-caps"; "^-opencode[.]provider[.]claude-context-caps$")
         | put_last("\($here)/token-eco"; "^token-eco(@|$)|\($old)/token-eco$")'
     merge_json "$OPENCODE_DIR/cli.json" "add the opencode-cc-usage plugin" \

@@ -8,6 +8,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- New OpenCode plugin `compact-idle`: a Claude session of 150k tokens or more is
+  compacted after 50 idle minutes, while its prompt cache still works. You may come
+  back to a summarized conversation.
 - OpenCode gets the Exa MCP server (web search and fetch, no key needed) as the
   fallback for Parallel Search. The example rules say when to use it; a rules file
   of your own needs that line added.

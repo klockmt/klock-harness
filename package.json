@@ -18,6 +18,7 @@
     "opencode/opencode.json",
     "opencode/plugins/commit-rules",
     "opencode/plugins/compact-cap",
+    "opencode/plugins/compact-idle",
     "opencode/plugins/token-eco",
     "token-eco/src",
     "token-eco/Cargo.toml",
