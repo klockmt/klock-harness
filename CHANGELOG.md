@@ -21,6 +21,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- token-eco's session report used outdated prices (cache reads at twice their API
+  price) and one price for every model. It now gives the cost per model family,
+  both in API prices and in estimated use of a subscription's limits.
 - token-eco: a compaction reuses the prompt cache again. The tools left out of a
   session came back in its compaction request, so the provider wrote the whole
   conversation to the cache again, which cost far more than the pruning saved.
