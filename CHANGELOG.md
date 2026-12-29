@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+The setup is for OpenCode only from this version on.
+
 ### Added
 
 - New OpenCode plugin `compact-idle`: a Claude session of 150k tokens or more is
@@ -59,6 +63,29 @@ All notable changes to this project are listed here. The format follows
   conversation to the cache again, which cost far more than the pruning saved.
 - `--tools` no longer stops at rtk's question about sending usage statistics. It
   answers no; a choice you made before is kept (`rtk telemetry status`).
+
+### Tested
+
+- `./check.sh` on Arch Linux: installer, npm package, commit hook, plugins, skills
+  and token-eco, in throwaway home folders.
+- On the author's machine, in real OpenCode sessions: the held push, Exa, the
+  `commit-style` and `grill-me` skills, and token-eco's cache fix. `bili-xhs` was
+  tried on the real sites.
+- `compact-idle` live, with a shorter wait and a smaller session than its defaults.
+  The 400k compaction against a fake provider.
+- Not tested: a real session that reaches 400k tokens, the real 50-minute wait, a
+  switch to Exa after a real failure, `xhslink.com` links, a whole `grill-me`
+  interview, and `--tools` on a fresh machine.
+
+### Known issues
+
+- The commit hook also holds a command that only mentions `git push`, for example
+  inside a text it writes to a file. Running it again goes through.
+- `compact-idle` forgets its timers when the OpenCode server restarts.
+- token-eco's saving is not measured. The expected gain is about 1-2% of cost.
+- token-eco stays idle without Rust, and the first session after an install can
+  run without it while its program is built.
+- macOS is untested.
 
 ## [0.1.0] - 2026-12-22
 
