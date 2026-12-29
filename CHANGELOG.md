@@ -14,11 +14,22 @@ All notable changes to this project are listed here. The format follows
 - OpenCode gets the Exa MCP server (web search and fetch, no key needed) as the
   fallback for Parallel Search. The example rules say when to use it; a rules file
   of your own needs that line added.
-- The commit hook holds every `git push` once, in both agents, so its commits are
-  reviewed first. The same command goes through when run again within 30 minutes.
+- The commit hook holds every `git push` once, so its commits are reviewed
+  first. The same command goes through when run again within 30 minutes.
+- Skill `bili-xhs`: search and read Bilibili (videos, their numbers, the top
+  comments) and Xiaohongshu (notes), without an account and with nothing to
+  install. Not covered: Bilibili subtitles, which need an account.
+- Skill `grill-me`, with the `grilling` skill it calls, from
+  [mattpocock/skills](https://github.com/mattpocock/skills): type `/grill-me` and
+  the agent questions your plan until nothing is left open.
+- `--tools` also installs Cloudflare's
+  [security-audit](https://github.com/cloudflare/security-audit-skill) skill, a
+  copy at a fixed commit.
 
 ### Changed
 
+- `--tools` puts the graphify and playwright-cli skills in `~/.agents/skills` and
+  security-audit in `~/.config/opencode/skills`.
 - OpenCode compacts at 400k tokens instead of 600k, on every provider's models.
   Models with a smaller window keep compacting near the end of their own. Replayed
   over real sessions, this cost about 5% less; what an earlier compaction does to
@@ -26,8 +37,20 @@ All notable changes to this project are listed here. The format follows
 - The `commit-style` skill also commits when your rules file asks for it, not only
   when you do.
 
+### Removed
+
+- **Breaking:** Claude Code is no longer configured: no rules link, commit hook, rtk hook,
+  plugins, skills or settings. It stays the backend of OpenCode's `claude-agent`
+  provider, which reads none of these. What an earlier version put in `~/.claude` stays
+  there; the README says how to take it out.
+
 ### Fixed
 
+- OpenCode loads this setup's `commit-style`, not an older copy synced from claude.ai.
+  The four skills are now linked in `~/.config/opencode/skills`, and `opencode.json` no
+  longer names `~/.claude/plugins/synced`: skills from plugins synced from claude.ai are
+  gone from OpenCode. The old links are not used any more; remove them with
+  `rm ~/.claude/skills/{commit-style,bili-xhs,grill-me,grilling}`.
 - token-eco's session report used outdated prices (cache reads at twice their API
   price) and one price for every model. It now gives the cost per model family,
   both in API prices and in estimated use of a subscription's limits.

@@ -1,5 +1,4 @@
-// OpenCode plugin: runs hooks/commit-rules.sh before every shell call,
-// the same hook Claude Code runs, so both agents follow one set of commit rules.
+// OpenCode plugin: runs hooks/commit-rules.sh before every shell call.
 // The hook speaks Claude Code's hook JSON; this file translates both ways.
 // Any error lets the command run: a hook must never block work by mistake.
 import { spawnSync } from "node:child_process"

@@ -5,8 +5,8 @@
 # Before every git push it denies once, so the commits get reviewed first.
 # Any error allows the command: a hook must never block work by mistake.
 # shortcut: marker files are never cleaned up; add a sweep if the state dir grows.
-rules="${COMMIT_RULES_FILE:-$HOME/.claude/skills/commit-style/SKILL.md}"
-state="${CLAUDE_STATE_DIR:-$HOME/.claude/state/commit-rules}"
+rules="${COMMIT_RULES_FILE:-$(dirname "${BASH_SOURCE[0]}")/../skills/commit-style/SKILL.md}"
+state="${COMMIT_RULES_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/klock-harness/commit-rules}"
 git_call='(^|[^[:alnum:]_-])git( +-[cC] +[^ ]+| +--(git-dir|work-tree)[= ][^ ]+)* +'
 
 input=$(cat)

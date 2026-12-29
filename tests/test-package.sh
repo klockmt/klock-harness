@@ -11,7 +11,7 @@ export npm_config_cache=$tmp/npm-cache npm_config_update_notifier=false npm_conf
 tarball=$tmp/$(cd "$repo" && npm pack --silent --pack-destination "$tmp")
 files=$(tar -tf "$tarball" | sed 's#^package/##' | sort)
 check "the tarball exists" '[[ -s $tarball ]]'
-check "packed: installer, libraries, rules, hook, skill, plugins" 'for f in install.sh lib/files.sh lib/config.sh lib/tools.sh AGENTS.example.md hooks/commit-rules.sh skills/commit-style/SKILL.md claude/settings.json opencode/opencode.json opencode/plugins/{commit-rules,compact-cap,compact-idle,token-eco}/index.js opencode/plugins/token-eco/build.js token-eco/{Cargo.toml,Cargo.lock,LICENSE,src/main.rs} LICENSE README.md; do grep -qxF "$f" <<<"$files" || { echo "missing: $f"; exit 1; }; done'
+check "packed: installer, libraries, rules, hook, skill, plugins" 'for f in install.sh lib/files.sh lib/config.sh lib/tools.sh AGENTS.example.md hooks/commit-rules.sh skills/commit-style/SKILL.md skills/bili-xhs/{SKILL.md,bili.sh} skills/{grill-me,grilling}/{SKILL.md,LICENSE} opencode/opencode.json opencode/plugins/{commit-rules,compact-cap,compact-idle,token-eco}/index.js opencode/plugins/token-eco/build.js token-eco/{Cargo.toml,Cargo.lock,LICENSE,src/main.rs} LICENSE README.md; do grep -qxF "$f" <<<"$files" || { echo "missing: $f"; exit 1; }; done'
 check "not packed: docs, tests, build output, check script" '! grep -E "(^|/)(docs|tests?|target|bin)/|check\.sh|\.crates" <<<"$files"'
 
 run_npx() {
@@ -29,7 +29,7 @@ check "npx: second run has nothing to change" '[[ $rc == 0 ]] && grep -q "Nothin
 
 rm -rf "$npm_config_cache" "$tarball"
 check "without the cache: no broken link" '[[ -z $(find "$h" -xtype l) ]]'
-hook=$(jq -r '.hooks.PreToolUse[].hooks[].command | select(endswith("commit-rules.sh"))' "$(settings "$h")")
-check "without the cache: the hook denies a first commit with the rules" 'jq -n "{session_id: \"s\", tool_input: {command: \"git commit -m x\"}}" | HOME=$h CLAUDE_STATE_DIR= bash -c "$hook" | jq -e ".hookSpecificOutput.permissionDecision == \"deny\"" >/dev/null'
+hook=$h/.local/share/klock-harness/hooks/commit-rules.sh
+check "without the cache: the hook denies a first commit with the rules" 'jq -n "{session_id: \"s\", tool_input: {command: \"git commit -m x\"}}" | HOME=$h COMMIT_RULES_STATE= "$hook" | jq -e ".hookSpecificOutput.permissionDecision == \"deny\"" >/dev/null'
 check "without the cache: every plugin loads and has an id" 'jq -r ".plugins[] | select(startswith(\"/\"))" "$(oc "$h")" | while read -r p; do HOME=$h node -e "import(process.argv[1]).then((m) => process.exit(m.default.id.startsWith(\"klock-harness.\") ? 0 : 1))" "$p/index.js" || exit 1; done'
 finish

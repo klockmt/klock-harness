@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # Third-party tools step of install.sh, only with --tools. Each tool that is missing is
-# installed, then connected to the agents; what is already there is left alone.
+# installed, then connected to OpenCode; what is already there is left alone.
 # A step that fails warns and lets the others go on.
-# Reads DRY_RUN, WITH_TOOLS, CHROMIUM, CLAUDE_DIR and OPENCODE_DIR from it.
+# Reads DRY_RUN, WITH_TOOLS, CHROMIUM and OPENCODE_DIR from it.
 
 TOOL_FAILURES=0
 PLANNED_TOOLS=" " # tools the plan would install, which later steps of the plan count on
@@ -60,16 +60,7 @@ uv_tool() { # uv_tool TOOL SPEC
     install_tool "$1" uv tool install "$2"
 }
 
-# claude_plugin NAME REPO: a Claude Code plugin from the marketplace REPO of the same name.
-claude_plugin() {
-    has claude || return 0
-    if jq -e --arg p "$1@$1" '.plugins | has($p)' "$CLAUDE_DIR/plugins/installed_plugins.json" >/dev/null 2>&1; then return 0; fi
-    try claude plugin marketplace add "$2"
-    try claude plugin install "$1@$1"
-}
-
 connect_context_mode() {
-    claude_plugin context-mode mksglu/context-mode
     has opencode || return 0
     if jq -e 'any(.plugins[]?; (.package? // .) | tostring | test("^context-mode(@|$)"))' "$OPENCODE_DIR/opencode.json" >/dev/null 2>&1; then return 0; fi
     try opencode plugin add context-mode
@@ -79,19 +70,18 @@ connect_context_mode() {
 # default, so it moves before ai-memory starts.
 connect_ai_memory() {
     will_have ai-memory || return 0
-    claude_plugin ai-memory akitaonrails/ai-memory
     has opencode || return 0
     if [[ -e $OPENCODE_DIR/plugins/ai-memory-opencode2.ts ]]; then return 0; fi
     if [[ $(opencode service get port 2>/dev/null) != 4096 ]]; then try opencode service set port 4096; fi
     try ai-memory setup --agent open-code --yes
 }
 
-# connect_skills: skills in ~/.claude/skills, which both agents read, and rtk's OpenCode
-# plugin (its Claude Code hook is one of the settings).
+# connect_skills: skills in ~/.agents/skills, which OpenCode reads, and rtk's OpenCode plugin.
 connect_skills() {
-    if will_have graphify && [[ ! -e $CLAUDE_DIR/skills/graphify ]]; then try graphify install; fi
-    if will_have playwright-cli && [[ ! -e $CLAUDE_DIR/skills/playwright-cli ]]; then
-        try playwright-cli install --skills claude --global
+    local skills=$HOME/.agents/skills
+    if will_have graphify && [[ ! -e $skills/graphify ]]; then try graphify install --platform agents; fi
+    if will_have playwright-cli && [[ ! -e $skills/playwright-cli ]]; then
+        try playwright-cli install --skills agents --global
     fi
     if will_have rtk && has opencode && [[ ! -e $OPENCODE_DIR/plugins/rtk.ts ]]; then
         # rtk init stops to ask about telemetry, with yes preselected. Answer no, unless the user already chose.
@@ -100,10 +90,35 @@ connect_skills() {
     fi
 }
 
-# note_missing_programs: say which connections are skipped, and why. The agents and the
+# fetch_skill NAME URL COMMIT: skills/NAME of a git repository, as a copy. It is moved into
+# place whole, so a failed download never passes for an installed skill.
+fetch_skill() {
+    local name=$1 url=$2 commit=$3 work failed=0
+    mkdir -p "$OPENCODE_DIR/skills"
+    work=$(mktemp -d "$OPENCODE_DIR/.$name.XXXXXX") || return 1
+    git -C "$work" init -q &&
+        git -C "$work" fetch -q --depth 1 "$url" "$commit" &&
+        git -C "$work" checkout -q FETCH_HEAD &&
+        mv "$work/skills/$name" "$OPENCODE_DIR/skills/$name" || failed=1
+    rm -rf "$work"
+    return "$failed"
+}
+
+# connect_audit_skill: Cloudflare's security-audit. A copy, not a link into a clone: its
+# files must not change during an audit. It brings scripts, so read them before moving the
+# commit; the project has no tags.
+connect_audit_skill() {
+    if [[ -e $OPENCODE_DIR/skills/security-audit ]]; then return 0; fi
+    if ! has git; then
+        note "the security-audit skill needs git. Install it, then run this again"
+        return 0
+    fi
+    try fetch_skill security-audit https://github.com/cloudflare/security-audit-skill ff8913ca900023b4b50b7d0db54fb9c321d7d29f
+}
+
+# note_missing_programs: say which connections are skipped, and why. OpenCode and the
 # browser come from the system's packages, so they are not installed here.
 note_missing_programs() {
-    has claude || note "claude is not installed: its ai-memory and context-mode plugins are skipped. Install Claude Code, then run this again"
     has opencode || note "opencode is not installed: its context-mode, rtk and ai-memory plugins, and ai-memory's service, are skipped. Install OpenCode, then run this again"
     if [[ ! -x $CHROMIUM ]]; then
         note "$CHROMIUM is not there: playwright-cli has no browser. Install Chromium, then run this again"
@@ -116,7 +131,7 @@ note_missing_programs() {
 backup_settings() {
     if [[ $DRY_RUN == 1 ]]; then return 0; fi
     local file
-    for file in "$CLAUDE_DIR/settings.json" "$OPENCODE_DIR/opencode.json" "$OPENCODE_DIR/cli.json"; do
+    for file in "$OPENCODE_DIR/opencode.json" "$OPENCODE_DIR/cli.json"; do
         backup_once "$file"
     done
 }
@@ -140,6 +155,7 @@ install_tools() {
     # Document extras only: [all] adds audio transcription, which uploads audio to Google.
     uv_tool markitdown 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'
     connect_skills
+    connect_audit_skill
     connect_context_mode
     connect_ai_memory
 }

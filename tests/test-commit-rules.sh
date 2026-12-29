@@ -5,7 +5,7 @@ hook="$here/../hooks/commit-rules.sh"
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 printf 'RULES-MARKER\n' > "$tmp/SKILL.md"
-export COMMIT_RULES_FILE="$tmp/SKILL.md" CLAUDE_STATE_DIR="$tmp/state"
+export COMMIT_RULES_FILE="$tmp/SKILL.md" COMMIT_RULES_STATE="$tmp/state"
 fails=0
 
 # decide <session> <command>: prints the permission decision the hook gives
@@ -57,6 +57,9 @@ case "$reason" in
   *) echo "FAIL  deny reason lacks the rules"; fails=$((fails + 1)) ;;
 esac
 
+own=$(jq -n '{session_id: "s11", tool_input: {command: "git commit -m z"}}' | env -u COMMIT_RULES_FILE -u COMMIT_RULES_STATE HOME="$tmp/home" XDG_STATE_HOME= "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason')
+if [[ $own == *"name: commit-style"* && ! -e $tmp/home/.claude ]]; then echo "ok    the rules are this repo's own, and ~/.claude is not used"; else echo "FAIL  the rules are not this repo's own, or ~/.claude is used"; fails=$((fails + 1)); fi
+
 missing=$(COMMIT_RULES_FILE="$tmp/none" decide s9 'git commit -m z')
 if [ "$missing" = allow ]; then echo "ok    missing rules file fails open"; else echo "FAIL  missing rules file: got $missing"; fails=$((fails + 1)); fi
 
@@ -65,6 +68,6 @@ if [ "$rc" -eq 0 ] && [ -z "$out" ]; then echo "ok    malformed stdin fails open
 
 # The example rules name the skill where the installer links it.
 pointer=$(grep -o '\$HOME/[^` ]*SKILL\.md' "$here/../AGENTS.example.md" | head -1)
-if [ -n "$pointer" ] && [ -r "$here/../${pointer#\$HOME/.claude/}" ]; then echo "ok    AGENTS.example.md skill pointer resolves"; else echo "FAIL  AGENTS.example.md skill pointer does not resolve: ${pointer:-none}"; fails=$((fails + 1)); fi
+if [ -n "$pointer" ] && [ -r "$here/../${pointer#\$HOME/.config/opencode/}" ]; then echo "ok    AGENTS.example.md skill pointer resolves"; else echo "FAIL  AGENTS.example.md skill pointer does not resolve: ${pointer:-none}"; fails=$((fails + 1)); fi
 
 if [ "$fails" -eq 0 ]; then echo "all tests passed"; else echo "$fails test(s) failed"; exit 1; fi

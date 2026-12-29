@@ -11,7 +11,7 @@ const tmp = mkdtempSync(join(tmpdir(), "oc-plugin-"))
 process.on("exit", () => rmSync(tmp, { recursive: true, force: true }))
 writeFileSync(join(tmp, "SKILL.md"), "RULES-MARKER\n")
 process.env.COMMIT_RULES_FILE = join(tmp, "SKILL.md")
-process.env.CLAUDE_STATE_DIR = join(tmp, "state")
+process.env.COMMIT_RULES_STATE = join(tmp, "state")
 
 let fails = 0
 const ok = (name) => console.log(`ok    ${name}`)

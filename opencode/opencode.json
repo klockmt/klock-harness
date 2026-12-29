@@ -16,9 +16,6 @@
       }
     }
   },
-  "skills": [
-    "~/.claude/plugins/synced"
-  ],
   "permissions": [
     {
       "action": "skill",
