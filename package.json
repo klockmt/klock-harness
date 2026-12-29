@@ -1,7 +1,7 @@
 {
   "name": "klock-harness",
   "version": "0.1.0",
-  "description": "A personal AI coding setup for OpenCode and Claude Code: rules, commit hook, plugins and MCP servers, installed with one command",
+  "description": "A personal AI coding setup for OpenCode: rules, commit hook, plugins and MCP servers, installed with one command",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -12,7 +12,6 @@
     "lib",
     "AGENTS.example.md",
     "CHANGELOG.md",
-    "claude",
     "hooks",
     "skills",
     "opencode/opencode.json",
@@ -32,7 +31,6 @@
   "keywords": [
     "opencode",
     "opencode-plugin",
-    "claude-code",
     "coding-agent",
     "dotfiles"
   ],

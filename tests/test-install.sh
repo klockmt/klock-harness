@@ -32,6 +32,7 @@ check "an unknown option is refused by name" '[[ $rc != 0 ]] && grep -q -- "--fr
 
 # From a clone: links and settings point into the clone, so an edit works at once.
 h=$(fresh_home clone)
+claude_before=$(snapshot "$h/.claude")
 install_from "$clone" "$h" --yes
 check "clone: exits 0" '[[ $rc == 0 ]]'
 check "clone: skill links to the clone" '[[ $(readlink "$h/.config/opencode/skills/commit-style") == "$clone/skills/commit-style" ]]'
@@ -40,13 +41,13 @@ for skill in grill-me grilling; do
     check "clone: $skill links to the clone" '[[ $(readlink "$h/.config/opencode/skills/$skill") == "$clone/skills/$skill" ]]'
 done
 check "grill-me calls a skill that is installed" '[[ -r $h/.config/opencode/skills/$(sed -n "s/^Call the Skill tool with \"\(.*\)\"\.$/\1/p" "$repo/skills/grill-me/SKILL.md")/SKILL.md ]]'
-check "clone: commit hook registered once" '[[ $(count_hook "$(settings "$h")" "$clone/hooks/commit-rules.sh") == 1 ]]'
+check "Claude Code's folder is left alone" '[[ $(snapshot "$h/.claude") == "$claude_before" ]]'
 check "clone: plugins load from the clone" '[[ $(count_plugin "$(oc "$h")" "$clone/opencode/plugins/token-eco") == 1 ]]'
 check "clone: nothing is copied" '[[ ! -e $h/.local/share/klock-harness ]]'
 check "the plan shows the values it adds" 'grep -q "+ mcp.servers.context7.url = " <<<"$out"'
-check "other settings and hooks kept" '[[ $(jq -r ".model, .hooks.Stop[0].hooks[0].command" "$(settings "$h")" | xargs) == "keep-me other" ]]'
+check "other settings kept" '[[ $(jq -r .theme "$(oc "$h")") == keep-me ]]'
 check "the plan does not print settings it leaves alone" '! grep -q keep-me <<<"$out"'
-check "old settings kept as .pre-harness" '[[ $(jq -c .hooks.PreToolUse "$(settings "$h").pre-harness") == null ]]'
+check "old settings kept as .pre-harness" '[[ $(jq -c . "$(oc "$h").pre-harness") == "{\"theme\":\"keep-me\"}" ]]'
 
 # From npx's cache: the files are copied, and nothing refers to the cache.
 h=$(fresh_home cache)
@@ -57,7 +58,7 @@ check "cache: no link into the cache" '! find "$h" -type l -printf "%l\n" | grep
 check "cache: no setting names the cache" '! grep -rqF "$cache" "$h"'
 check "cache: skill resolves in the copy" '[[ $(readlink -f "$h/.config/opencode/skills/commit-style/SKILL.md") == "$copy/skills/commit-style/SKILL.md" ]]'
 check "cache: every plugin path exists" 'jq -r ".plugins[] | select(startswith(\"/\"))" "$(oc "$h")" | while read -r p; do [[ -r $p/index.js ]] || exit 1; done'
-check "cache: the registered hook can run" '[[ -x $(jq -r ".hooks.PreToolUse[0].hooks[0].command" "$(settings "$h")") ]]'
+check "cache: the commit hook can run" '[[ -x $copy/hooks/commit-rules.sh ]]'
 before=$(snapshot "$h")
 install_from "$cache" "$h" --yes
 check "second run changes nothing, file times included" '[[ $rc == 0 && $(snapshot "$h") == "$before" ]]'
@@ -69,7 +70,7 @@ install_from "$cache" "$h" XDG_DATA_HOME="$h/data" XDG_CONFIG_HOME="$h/conf" --y
 check "XDG folders are respected" '[[ -r $h/data/klock-harness/install.sh && -r $h/conf/opencode/opencode.json && ! -e $h/.local ]]'
 h=$(fresh_home "with space")
 install_from "$cache" "$h" --yes
-check "a HOME with a space: Claude's shell can run the hook" 'echo "{}" | bash -c "$(jq -r ".hooks.PreToolUse[0].hooks[0].command" "$(settings "$h")")"'
+check "a HOME with a space works" '[[ $rc == 0 && -r $h/.config/opencode/skills/commit-style/SKILL.md ]]'
 
 # A new version replaces the copy; token-eco's program is kept only while its source is the same.
 h=$(fresh_home upgrade)
@@ -113,13 +114,13 @@ h=$(fresh_home broken) && echo '{"a": 1,' >"$(oc "$h")"
 before=$(snapshot "$h")
 install_from "$cache" "$h" --yes
 check "invalid JSON stops the install before any change" '[[ $rc != 0 && $(snapshot "$h") == "$before" ]]'
-h=$(fresh_home jsonc) && printf '// mine\n{}\n' >"$h/.config/opencode/opencode.jsonc"
+h=$(fresh_home jsonc) && rm "$(oc "$h")" && printf '// mine\n{}\n' >"$h/.config/opencode/opencode.jsonc"
 before=$(snapshot "$h")
 install_from "$cache" "$h" --yes
 check "a hand-written opencode.jsonc stops the install" '[[ $rc != 0 && $(snapshot "$h") == "$before" ]] && grep -q opencode.jsonc <<<"$out"'
-h=$(fresh_home linked) && mkdir "$h/dots" && mv "$(settings "$h")" "$h/dots/s.json" && chmod 600 "$h/dots/s.json"
-ln -s "$h/dots/s.json" "$(settings "$h")"
+h=$(fresh_home linked) && mkdir "$h/dots" && mv "$(oc "$h")" "$h/dots/s.json" && chmod 600 "$h/dots/s.json"
+ln -s "$h/dots/s.json" "$(oc "$h")"
 install_from "$cache" "$h" --yes
-check "a linked settings file stays a link, written where it points" '[[ -L $(settings "$h") && $(jq -r ".hooks.PreToolUse | length" "$h/dots/s.json") == 1 ]]'
+check "a linked settings file stays a link, written where it points" '[[ -L $(oc "$h") && $(jq ".plugins | length" "$h/dots/s.json") -gt 0 ]]'
 check "a private settings file stays private" '[[ $(stat -c %a "$h/dots/s.json") == 600 ]]'
 finish

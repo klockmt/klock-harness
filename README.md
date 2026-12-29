@@ -4,8 +4,8 @@ A personal AI coding setup. This is what it runs:
 
 - **[OpenCode](https://opencode.ai)** is the agent used day to day. It reaches
   Claude models through its `claude-agent` provider.
-- **Claude Code** is that provider's backend and the fallback, with the same
-  rules, skills and hooks.
+- **Claude Code** is only that provider's backend. It has to be installed and
+  signed in; the installer does not configure it.
 - One command installs the configuration: global rules, a commit hook, plugins,
   MCP servers and skills. The third-party tools come with it only if you ask.
 
@@ -16,21 +16,21 @@ npx klock-harness --dry-run   # show what would change
 npx klock-harness             # show it, ask, then do it
 ```
 
-## What each agent gets
+## What OpenCode gets
 
-| | OpenCode | Claude Code |
-|-|----------|-------------|
-| Rules | `~/.config/opencode/AGENTS.md` | `~/.claude/CLAUDE.md`, the same file |
-| Commit rules | plugin `commit-rules` | the same script as a `PreToolUse` hook |
-| Commit style | skill `commit-style` | the same skill |
-| Bilibili and Xiaohongshu | skill `bili-xhs`: search and read both without an account | the same skill; Xiaohongshu through its own web search |
-| Plan interview | skill `grill-me`: type `/grill-me` and it questions your plan until nothing is left open | the same skill |
-| MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote | none added |
-| Compaction | plugin `compact-cap`: at 400k tokens; models with a smaller window near the end of their own; plugin `compact-idle`: large Claude sessions after 50 idle minutes | its own |
-| Unused tools, failure loops | plugin `token-eco` | none |
-| Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned | none |
-| Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` | its own `/usage` |
-| Browser | `playwright-cli` on the system Chromium, if your shell exports `PLAYWRIGHT_MCP_EXECUTABLE_PATH=/usr/bin/chromium` | the same, headless, set in `settings.json` |
+| | |
+|-|-|
+| Rules | `~/.config/opencode/AGENTS.md` |
+| Commit rules | plugin `commit-rules` |
+| Commit style | skill `commit-style` |
+| Bilibili and Xiaohongshu | skill `bili-xhs`: search and read both without an account |
+| Plan interview | skill `grill-me`: type `/grill-me` and it questions your plan until nothing is left open |
+| MCP servers | [context7](https://context7.com) (library docs), [Parallel Search](https://parallel.ai) (web), [Exa](https://exa.ai) (web, fallback); all remote |
+| Compaction | plugin `compact-cap`: at 400k tokens; models with a smaller window near the end of their own; plugin `compact-idle`: large Claude sessions after 50 idle minutes |
+| Unused tools, failure loops | plugin `token-eco` |
+| Messages between sessions | npm plugin [`opencode-session-comms`](https://github.com/giannisCKS/opencode-session-comms), pinned |
+| Claude plan usage | npm plugin [`opencode-cc-usage`](https://github.com/klockmt/opencode-cc-usage), pinned: footer and `/claude-usage` |
+| Browser | `playwright-cli` on the system Chromium, if your shell exports `PLAYWRIGHT_MCP_EXECUTABLE_PATH=/usr/bin/chromium` |
 
 `grill-me`, and the `grilling` skill it calls, are unmodified copies from
 [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), commit
@@ -57,23 +57,23 @@ Four plugins live in this repo:
 
 ## The tools around it
 
-`--tools` installs the ones that are missing and connects them to both agents.
+`--tools` installs the ones that are missing and connects them to OpenCode.
 
 | Tool | What for | Comes from |
 |------|----------|------------|
-| [ai-memory](https://github.com/akitaonrails/ai-memory) | memory between sessions, shared by both agents | AUR `ai-memory-bin` |
+| [ai-memory](https://github.com/akitaonrails/ai-memory) | memory between sessions | AUR `ai-memory-bin` |
 | [rtk](https://github.com/rtk-ai/rtk) | rewrites shell commands to versions with shorter output | AUR `rtk-bin` |
 | graphify | turns a codebase or documents into a graph to query (`/graphify`) | uv, `graphifyy` |
 | [anydoc](https://github.com/firecrawl/anydoc) | documents to Markdown | npm, `@firecrawl/anydoc` |
 | markitdown | fallback for files anydoc refuses | uv, `markitdown` without its audio extra |
 | [playwright-cli](https://github.com/microsoft/playwright-cli) | browser automation from the shell | npm, `@playwright/cli` |
-| [context-mode](https://github.com/mksglu/context-mode) | keeps large outputs out of the conversation, in a searchable index | plugin for each agent |
+| [context-mode](https://github.com/mksglu/context-mode) | keeps large outputs out of the conversation, in a searchable index | OpenCode plugin from npm, `context-mode` |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) | skill: security questions, the review of a change, or the audit of a whole codebase | its repo (MIT), copied at a fixed commit |
 
 security-audit starts many agents for a full audit; its README gives the cost and
 advises a container for code you do not trust. The installer never updates the
 copy: to get the commit of a newer klock-harness, delete
-`~/.claude/skills/security-audit` and run `--tools` again.
+`~/.config/opencode/skills/security-audit` and run `--tools` again.
 
 The setup also uses [gitleaks](https://github.com/gitleaks/gitleaks) before a
 push and [freeLLMapi](https://github.com/tashfeenahmed/freellmapi), a local
@@ -179,20 +179,19 @@ token-eco's program built again if its source changed.
 |--------|--------------|
 | `-n`, `--dry-run`, `DRY_RUN=1` | Only show what would change. |
 | `-y`, `--yes` | Do not ask. Without a terminal and without this, nothing changes. |
-| `--agents FILE`, `KLOCK_HARNESS_AGENTS=FILE` | Link both agents' rules to your own file. |
+| `--agents FILE`, `KLOCK_HARNESS_AGENTS=FILE` | Link OpenCode's rules to your own file. |
 | `--tools` | Also install the third-party tools above. |
 | `--tailscale` | Move OpenCode's server to this machine's Tailscale address, to reach it from a phone. It restarts the server. |
 
-**Rules.** With `--agents`, both agents link to your file. Without it, rules
-already in place stay, and if only one agent has some, the other links to them.
+**Rules.** With `--agents`, OpenCode's rules link to your file. Without it, rules
+already in place stay, and if only Claude Code has some, OpenCode's link to them.
 With no rules at all, a copy of [AGENTS.example.md](AGENTS.example.md) goes in;
 it is yours to edit.
 
 **Tools.** Two of them are packaged only for Arch (AUR) and installed with `paru`
 or `yay`, which ask for their own confirmation and password. On other systems
-the installer says where to get them. `graphify install` adds a short section to
-your rules file, also when that is a private file linked with `--agents`.
-The agents, Chromium, `npm` and `uv` are not installed for you: when one is
+the installer says where to get them.
+OpenCode, Chromium, `npm` and `uv` are not installed for you: when one is
 missing, the plan says what is skipped. Install it and run this again.
 
 ### From a script
@@ -212,7 +211,6 @@ From a clone: `path/to/klock-harness/install.sh --yes --agents FILE`. Both obey
   `chrome-browser`, `computer-use`, `docs` and `google-workspace`. A skill of
   yours with one of these names is hidden too: remove its line from
   `permissions` in `opencode.json`. The installer adds it again on a later run.
-- Claude Code's own memory is turned off when ai-memory is installed.
 - An `opencode.jsonc` stops the installer: it only edits plain JSON.
 
 ## token-eco
@@ -252,30 +250,42 @@ Settings first, files last, so nothing points at a missing file meanwhile.
 1. If you changed nothing in them since, put the old settings back:
 
    ```sh
-   for f in ~/.claude/settings.json ~/.config/opencode/opencode.json ~/.config/opencode/cli.json; do
+   for f in ~/.config/opencode/opencode.json ~/.config/opencode/cli.json; do
        if [ -e "$f.pre-harness" ]; then mv "$f.pre-harness" "$f"; fi
    done
    ```
 
    A file without a `.pre-harness` was created by the installer. In that case,
-   or to keep later changes, edit it instead: remove the `commit-rules.sh` hook
-   from `settings.json`, and the entries that contain `klock-harness`, the two
+   or to keep later changes, edit it instead: remove the entries that contain `klock-harness`, the two
    npm plugins and `-opencode.provider.claude-context-caps` from the `plugins`
    lists.
 2. Remove the links, then bring back rules that were set aside, if any:
 
    ```sh
    rm ~/.config/opencode/skills/{commit-style,bili-xhs,grill-me,grilling}
-   for f in ~/.claude/CLAUDE.md ~/.config/opencode/AGENTS.md; do
-       if [ -e "$f.pre-harness" ]; then mv -f "$f.pre-harness" "$f"; fi
-   done
+   f=~/.config/opencode/AGENTS.md
+   if [ -e "$f.pre-harness" ]; then mv -f "$f.pre-harness" "$f"; fi
    ```
 
 3. Remove the files: `rm -r ~/.local/share/klock-harness`, and
-   `~/.local/state/token-eco` for what token-eco learned.
+   `~/.local/state/token-eco` for what token-eco learned and
+   `~/.local/state/klock-harness` for the commit hook's marks.
 
 Tools installed with `--tools` stay; remove them with the package manager in the
-table above, and security-audit with `rm -r ~/.claude/skills/security-audit`.
+table above, and security-audit with `rm -r ~/.config/opencode/skills/security-audit`.
+
+### Claude Code, after version 0.1.0
+
+Up to 0.1.0 the installer also configured Claude Code. Later versions neither
+update nor remove that. To take it out, by hand:
+
+- in `~/.claude/settings.json`: the `rtk hook claude` and `commit-rules.sh`
+  hooks, `autoMemoryEnabled` and the two `PLAYWRIGHT_MCP_*` variables;
+- `~/.claude/CLAUDE.md`, if it is a link to your rules file;
+- `claude plugin uninstall context-mode@context-mode` and
+  `claude plugin uninstall ai-memory@ai-memory`;
+- the skills in `~/.claude/skills`: run this installer first, with `--tools` if
+  you used it, so OpenCode has its own.
 
 ## Checks
 

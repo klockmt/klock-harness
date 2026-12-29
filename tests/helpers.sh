@@ -37,11 +37,11 @@ cache=$tmp/npx-cache/_npx/1a2b/node_modules/klock-harness # what npx leaves, and
 copy_repo "$clone" && mkdir "$clone/.git"
 copy_repo "$cache"
 
-# fresh_home NAME: an empty HOME with a settings.json that has keys of its own
+# fresh_home NAME: an empty HOME whose opencode.json, and Claude Code's settings.json, have keys of their own
 fresh_home() {
     local h=$tmp/homes/$1
     mkdir -p "$h/.claude" "$h/.config/opencode"
-    printf '{"model": "keep-me", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "other"}]}]}}\n' >"$h/.claude/settings.json"
+    echo '{"theme": "keep-me"}' | tee "$h/.config/opencode/opencode.json" >"$h/.claude/settings.json"
     printf '%s' "$h"
 }
 
@@ -69,10 +69,7 @@ install_from() {
 
 # snapshot DIR: every path with its type, time, link target and content
 snapshot() { (cd "$1" && find . -printf '%p %y %m %T@ %l\n' | sort && find . -type f -exec md5sum {} + | sort); }
-settings() { printf '%s' "$1/.claude/settings.json"; }
 oc() { printf '%s' "$1/.config/opencode/opencode.json"; }
 cli() { printf '%s' "$1/.config/opencode/cli.json"; }
-# count_hook FILE COMMAND: how many Bash hooks run COMMAND
-count_hook() { jq --arg c "$2" '[.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[] | select(.command == $c)] | length' "$1"; }
 # count_plugin FILE ENTRY: how many times ENTRY is in the plugin list
 count_plugin() { jq --arg p "$2" '[.plugins[] | select(. == $p)] | length' "$1"; }
