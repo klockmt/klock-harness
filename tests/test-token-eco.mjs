@@ -32,9 +32,10 @@ class FakeOpenCode {
     get: async ({ sessionID }) => ({ location: { directory: "/repo" }, parentID: sessionID.startsWith("child") ? "s0" : undefined }),
   }
   tool = { hook: async (name, cb) => void (this.hooks[name] = cb) }
-  async request(sessionID, tools = { shell: { d: "x" }, websearch: { d: "y" } }) {
-    const event = { sessionID, tools, system: [] }
-    await this.hooks.context(event)
+  // kind: "context" for a step, "compaction" or "generate" for a request that reuses the session's cache
+  async request(sessionID, kind = "context") {
+    const event = { sessionID, tools: { shell: { d: "x" }, websearch: { d: "y" } }, system: [] }
+    await this.hooks[kind]?.(event)
     return Object.keys(event.tools)
   }
   async after(event) {
@@ -197,6 +198,25 @@ test("a program that fails on the first turn cannot change the tools later", asy
   new FakeProgram("late-b", '{"drop":["websearch"]}')
   await host.hooks.prompt({ sessionID: "s1" })
   assert.deepEqual(await host.request("s1"), ["shell", "websearch"])
+})
+
+// The tools open the prompt: another list there makes the provider write the whole conversation to the cache again
+for (const kind of ["compaction", "generate"]) {
+  test(`a ${kind} request carries the tools of the session's other requests`, async () => {
+    const program = new FakeProgram(`${kind}-same`, '{"drop":["websearch"]}')
+    const host = await load()
+    await host.hooks.prompt({ sessionID: "s1" })
+    await host.request("s1")
+    assert.deepEqual(await host.request("s1", kind), ["shell"])
+    assert.equal(program.events().length, 1, "not a turn of its own")
+  })
+}
+
+test("a compaction right after a restart asks for the session's tools without counting a prompt", async () => {
+  const program = new FakeProgram("compaction-restart", '{"drop":["websearch"]}')
+  const host = await load()
+  assert.deepEqual(await host.request("s1", "compaction"), ["shell"])
+  assert.equal(program.events()[0].subagent, true)
 })
 
 test("a subagent's session is marked as one", async () => {

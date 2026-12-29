@@ -93,6 +93,14 @@ export default {
       if (isFirst) drops.set(id, reply.drop ?? [])
     }
 
+    // The tools of a request that is not a step. Not known here only right after a restart; the program
+    // then answers from its state, and asked as a subagent it counts no prompt.
+    async function dropsOf(id) {
+      if (drops.has(id)) return drops.get(id)
+      const { repo } = await placeOf(id)
+      return ask({ type: "turn", session: id, repo, subagent: true, tools: {} }).drop ?? []
+    }
+
     await ctx.session.hook("prompt", (event) => {
       prompted.add(event.sessionID)
     })
@@ -104,6 +112,17 @@ export default {
         // the request goes out as it was
       }
     })
+    // These requests reuse the cache of the session's steps, which starts with the tools: with the
+    // full list back, each compaction wrote the whole conversation to the cache again.
+    for (const kind of ["compaction", "generate"]) {
+      await ctx.session.hook(kind, async (event) => {
+        try {
+          for (const name of await dropsOf(event.sessionID)) delete event.tools[name]
+        } catch {
+          // the request goes out as it was
+        }
+      })
+    }
     await ctx.tool.hook("execute.after", async (event) => {
       try {
         const { repo } = await placeOf(event.sessionID)

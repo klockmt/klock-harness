@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs this AI coding setup into $HOME, for OpenCode and Claude Code.
+# Installs this AI coding setup into $HOME, for OpenCode.
 # It shows every change first and asks before making it. `--help` lists the options.
 # Safe to run again: what is already in place is left alone.
 #
@@ -30,15 +30,16 @@ usage() {
     cat <<'USAGE'
 Usage: klock-harness [options]
 
-Installs rules, the commit-style skill, a commit hook, OpenCode plugins and MCP
-servers. Shows what will change and asks before changing it.
+Installs rules, skills (commit-style, bili-xhs, grill-me with its grilling), a commit
+hook, OpenCode plugins and MCP servers. Shows what will change and asks before changing it.
 
   -y, --yes          do not ask (needed when there is no terminal)
   -n, --dry-run      only show what would change (same as DRY_RUN=1)
-      --agents FILE  use FILE as the global rules of both agents, by link
+      --agents FILE  use FILE as OpenCode's global rules, by link
                      (same as KLOCK_HARNESS_AGENTS=FILE)
       --tools        also install the third-party tools: ai-memory, rtk, graphify,
-                     anydoc, markitdown, playwright-cli, context-mode
+                     anydoc, markitdown, playwright-cli, context-mode, and the
+                     security-audit skill
       --tailscale    move OpenCode's server to this machine's Tailscale address
   -h, --help         show this text
 USAGE
@@ -79,16 +80,17 @@ check_input() {
 }
 
 # all_steps: the whole install. With DRY_RUN=1 each step prints its change instead.
-# Before the tools: the rules, because `graphify install` adds a section to CLAUDE.md, which
-# in an empty HOME would pass for rules already in place; and opencode.json, so that
-# `opencode plugin add` finds it there. After them: what depends on which tools are there.
+# opencode.json comes before the tools, so that `opencode plugin add` finds it there; the
+# plugins after them, because token-eco goes last in the list.
 all_steps() {
     place_files
     link_rules
-    link "$ROOT/skills/commit-style" "$CLAUDE_DIR/skills/commit-style"
+    local skill
+    for skill in commit-style bili-xhs grill-me grilling; do
+        link "$ROOT/skills/$skill" "$OPENCODE_DIR/skills/$skill"
+    done
     opencode_settings
     install_tools
-    configure_claude
     opencode_plugins
     if [[ $WITH_TAILSCALE == 1 ]]; then opencode_on_tailnet; fi
 }
@@ -118,7 +120,7 @@ main() {
     confirm || die "nothing changed"
     all_steps
     if [[ $TOOL_FAILURES != 0 ]]; then die "the setup is in place, but $TOOL_FAILURES tool step(s) failed; see the warnings above"; fi
-    say "Done. OpenCode picks the changes up by itself; restart Claude Code"
+    say "Done. OpenCode picks the changes up by itself"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi

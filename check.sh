@@ -24,7 +24,7 @@ cargo_step() {
     step "$name" env -C token-eco cargo "$@"
 }
 
-for file in install.sh check.sh lib/*.sh hooks/*.sh tests/*.sh; do
+for file in install.sh check.sh lib/*.sh hooks/*.sh skills/*/*.sh tests/*.sh; do
     [[ -e $file ]] && step "syntax: $file" bash -n "$file"
 done
 for file in tests/test-*.sh; do step "$file" bash "$file"; done
