@@ -199,7 +199,7 @@ missing, the plan says what is skipped. Install it and run this again.
 One line, no questions, for a dotfiles post-install. The version is pinned:
 
 ```sh
-npx --yes klock-harness@0.1.0 --yes --agents "$HOME/path/to/AGENTS.md"
+npx --yes klock-harness@0.2.0 --yes --agents "$HOME/path/to/AGENTS.md"
 ```
 
 From a clone: `path/to/klock-harness/install.sh --yes --agents FILE`. Both obey
