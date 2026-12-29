@@ -127,7 +127,7 @@ unfake_all && fake_managers && fake_agents && fake npm 'exit 1'
 h=$(fresh_home failing)
 install_from "$cache" "$h" --tools --yes
 check "a failed tool is reported and the exit code says so" '[[ $rc != 0 ]] && grep -q "failed: npm install" <<<"$out" && ! grep -q "Done" <<<"$out"'
-check "a failed tool does not stop the setup" '[[ -L $h/.claude/skills/commit-style && $(jq -r ".plugins[-1]" "$(oc "$h")") == */token-eco && -x $h/.local/bin/graphify ]]'
+check "a failed tool does not stop the setup" '[[ -L $h/.config/opencode/skills/commit-style && $(jq -r ".plugins[-1]" "$(oc "$h")") == */token-eco && -x $h/.local/bin/graphify ]]'
 unfake_all && fake_managers && fake_agents && fake git '[[ $3 != fetch ]]'
 h=$(fresh_home offline)
 install_from "$cache" "$h" --tools --yes

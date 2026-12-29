@@ -19,7 +19,7 @@ cat >"$(oc "$h")" <<JSON
   "/home/me/.config/opencode/plugins/commit-rules", {"package": "with-options", "options": {"a": 1}}],
  "mcp": {"servers": {"mine": {"type": "remote", "url": "https://example.invalid/mcp"},
   "playwright": {"type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"]}}},
- "skills": ["~/my-skills"], "permissions": [{"action": "skill", "resource": "mine-*", "effect": "ask"}]}
+ "skills": ["~/my-skills", "~/.claude/plugins/synced"], "permissions": [{"action": "skill", "resource": "mine-*", "effect": "ask"}]}
 JSON
 printf '{"highlights": false, "plugins": ["other-tui", "%s/opencode/plugins/claude-usage", "opencode-cc-usage@0.0.1", "opencode-cc-usage-fork"]}\n' "$old" >"$(cli "$h")"
 install_from "$clone" "$h" --yes
@@ -32,7 +32,9 @@ expected=$(jq -cn --arg p "$plugins" '["mine", "-opencode.provider.claude-contex
 check "migration: plugin list has the new entries once, the user's own kept, token-eco last" '[[ $(jq -c .plugins "$(oc "$h")") == "$expected" ]]'
 check "migration: usage plugin pinned in cli.json, forks and settings kept" '[[ $(jq -c "[.plugins, .highlights]" "$(cli "$h")") == "[[\"other-tui\",\"opencode-cc-usage-fork\",\"opencode-cc-usage@0.2.0\"],false]" ]]'
 check "MCP servers added, own server kept, old playwright server gone" '[[ $(jq -c ".mcp.servers | keys" "$(oc "$h")") == "[\"context7\",\"exa\",\"mine\",\"parallel-search\"]" ]]'
-check "skills and permissions go after the user's own" '[[ $(jq -r ".skills[0], .permissions[0].resource" "$(oc "$h")" | xargs) == "~/my-skills mine-*" ]]'
+check "permissions go after the user's own" '[[ $(jq -r ".permissions[0].resource" "$(oc "$h")") == "mine-*" ]]'
+# A folder named under skills wins over ~/.config/opencode/skills: an old synced commit-style once did.
+check "the folder of synced plugins is not named, the user's own is" '[[ $(jq -c .skills "$(oc "$h")") == "[\"~/my-skills\"]" ]]'
 check "Claude-only skills hidden" '[[ $(jq -c "[.permissions[] | select(.effect == \"deny\") | .resource] | sort" "$(oc "$h")") == "[\"built-in-browser\",\"chrome-browser\",\"computer-use\",\"docs\",\"google-workspace\"]" ]]'
 check "other settings kept" '[[ $(jq -r .theme "$(oc "$h")") == keep-me && $(jq -r .env.KEEP "$(settings "$h")") == me ]]'
 check "the first version is kept as .pre-harness" 'grep -q "token-eco@0.1.1" "$(oc "$h").pre-harness"'

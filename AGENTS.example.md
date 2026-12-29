@@ -20,7 +20,7 @@ freely, running the installer again does not touch it.
 - Report what happened: failed tests, skipped steps and things you could not check included.
 
 ## Git
-- Read `$HOME/.claude/skills/commit-style/SKILL.md` before the first commit of a session.
+- Read `$HOME/.config/opencode/skills/commit-style/SKILL.md` before the first commit of a session.
 - Commit only when asked. Keep each commit to one change.
 - Never force-push, rewrite published history or delete a branch without being asked.
 

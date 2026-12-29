@@ -76,18 +76,21 @@ PUT_PLUGIN='def without(f): .plugins = [ (.plugins // [])[] | select((type == "s
         | if any(.plugins[]; . == $p) then . else .plugins += [$p] end;
     def put_last($p; $stale): without(test($stale) or . == $p) | .plugins += [$p];'
 
-# opencode_settings: the MCP servers, skill folders and skill permissions of
+# opencode_settings: the MCP servers and skill permissions of
 # opencode/opencode.json. Lists are added to, never replaced: the user's entries stay first.
+# The skills folder of older versions goes: what it holds, synced from claude.ai, wins over
+# ~/.config/opencode/skills, and it had an old copy of a skill of this repo.
 # The permissions hide skills synced from claude.ai that need Claude-only tools.
 # The playwright MCP server of older versions goes: playwright-cli replaced it.
 opencode_settings() {
-    merge_json "$OPENCODE_DIR/opencode.json" "add MCP servers, skills and skill permissions" \
+    merge_json "$OPENCODE_DIR/opencode.json" "add MCP servers and skill permissions" \
         --slurpfile f "$HERE/opencode/opencode.json" '
         $f[0] as $frag
         | def union($k): .[$k] = reduce $frag[$k][] as $x (.[$k] // [];
                       if any(.[]; . == $x) then . else . + [$x] end);
-        . * ($frag | del(.skills, .permissions))
-        | union("skills") | union("permissions")
+        . * ($frag | del(.permissions))
+        | union("permissions")
+        | if .skills then .skills -= ["~/.claude/plugins/synced"] else . end
         | if .mcp.servers.playwright.command == ["npx", "-y", "@playwright/mcp@latest"]
           then del(.mcp.servers.playwright) else . end'
 }

@@ -65,11 +65,11 @@ check "moving from the example to private rules keeps the edited example" 'grep 
 # Links of the old dotfiles repo, alive or broken, are replaced without using the one backup.
 h=$(fresh_home old-links)
 old=$tmp/dotfiles/harness && mkdir -p "$old/skills/commit-style" && echo old >"$old/AGENTS.md"
-mkdir "$h/.claude/skills" && ln -s "$old/skills/commit-style" "$h/.claude/skills/commit-style"
+mkdir "$h/.config/opencode/skills" && ln -s "$old/skills/commit-style" "$h/.config/opencode/skills/commit-style"
 ln -s "$old/AGENTS.md" "$(claude_rules "$h")" && ln -s "$old/AGENTS.md" "$(oc_rules "$h")"
 install_from "$cache" "$h" --yes
 check "old dotfiles rules still there are kept without --agents" '[[ $(cat "$(claude_rules "$h")") == old ]]'
-check "old skill link moved to the new place" '[[ $(readlink "$h/.claude/skills/commit-style") == "$h/.local/share/klock-harness/skills/commit-style" ]]'
+check "old skill link moved to the new place" '[[ $(readlink "$h/.config/opencode/skills/commit-style") == "$h/.local/share/klock-harness/skills/commit-style" ]]'
 echo "backup from years ago" >"$(claude_rules "$h").pre-harness"
 install_from "$cache" "$h" --yes --agents "$private"
 check "old links replaced, an existing backup untouched" '[[ $rc == 0 && $(readlink "$(claude_rules "$h")") == "$private" && $(cat "$(claude_rules "$h").pre-harness") == "backup from years ago" && ! -e $(oc_rules "$h").pre-harness ]]'

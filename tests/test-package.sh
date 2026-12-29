@@ -30,6 +30,6 @@ check "npx: second run has nothing to change" '[[ $rc == 0 ]] && grep -q "Nothin
 rm -rf "$npm_config_cache" "$tarball"
 check "without the cache: no broken link" '[[ -z $(find "$h" -xtype l) ]]'
 hook=$(jq -r '.hooks.PreToolUse[].hooks[].command | select(endswith("commit-rules.sh"))' "$(settings "$h")")
-check "without the cache: the hook denies a first commit with the rules" 'jq -n "{session_id: \"s\", tool_input: {command: \"git commit -m x\"}}" | HOME=$h CLAUDE_STATE_DIR= bash -c "$hook" | jq -e ".hookSpecificOutput.permissionDecision == \"deny\"" >/dev/null'
+check "without the cache: the hook denies a first commit with the rules" 'jq -n "{session_id: \"s\", tool_input: {command: \"git commit -m x\"}}" | HOME=$h COMMIT_RULES_STATE= bash -c "$hook" | jq -e ".hookSpecificOutput.permissionDecision == \"deny\"" >/dev/null'
 check "without the cache: every plugin loads and has an id" 'jq -r ".plugins[] | select(startswith(\"/\"))" "$(oc "$h")" | while read -r p; do HOME=$h node -e "import(process.argv[1]).then((m) => process.exit(m.default.id.startsWith(\"klock-harness.\") ? 0 : 1))" "$p/index.js" || exit 1; done'
 finish

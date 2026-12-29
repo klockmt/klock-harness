@@ -88,7 +88,7 @@ all_steps() {
     link_rules
     local skill
     for skill in commit-style bili-xhs grill-me grilling; do
-        link "$ROOT/skills/$skill" "$CLAUDE_DIR/skills/$skill"
+        link "$ROOT/skills/$skill" "$OPENCODE_DIR/skills/$skill"
     done
     opencode_settings
     install_tools

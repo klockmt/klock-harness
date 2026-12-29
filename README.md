@@ -87,7 +87,7 @@ flowchart TB
 
     subgraph prompt["System prompt"]
         rules["AGENTS.md<br/>global rules"]
-        skills["skills<br/>~/.claude/skills · ~/.agents/skills"]
+        skills["skills<br/>~/.config/opencode/skills · ~/.agents/skills"]
     end
 
     subgraph plugins["Plugins"]
@@ -265,7 +265,7 @@ Settings first, files last, so nothing points at a missing file meanwhile.
 2. Remove the links, then bring back rules that were set aside, if any:
 
    ```sh
-   rm ~/.claude/skills/{commit-style,bili-xhs,grill-me,grilling}
+   rm ~/.config/opencode/skills/{commit-style,bili-xhs,grill-me,grilling}
    for f in ~/.claude/CLAUDE.md ~/.config/opencode/AGENTS.md; do
        if [ -e "$f.pre-harness" ]; then mv -f "$f.pre-harness" "$f"; fi
    done

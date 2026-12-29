@@ -37,6 +37,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- OpenCode loads this setup's `commit-style`, not an older copy synced from claude.ai.
+  The four skills are now linked in `~/.config/opencode/skills`, and `opencode.json` no
+  longer names `~/.claude/plugins/synced`: skills from plugins synced from claude.ai are
+  gone from OpenCode. The old links are not used any more; remove them with
+  `rm ~/.claude/skills/{commit-style,bili-xhs,grill-me,grilling}`.
 - token-eco's session report used outdated prices (cache reads at twice their API
   price) and one price for every model. It now gives the cost per model family,
   both in API prices and in estimated use of a subscription's limits.
